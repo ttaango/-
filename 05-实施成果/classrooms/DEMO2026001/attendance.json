@@ -1,0 +1,16 @@
+{
+  "records": [
+    {
+      "student_ref_hint": 0,
+      "status": "缺勤"
+    },
+    {
+      "student_ref_hint": 1,
+      "status": "正常"
+    },
+    {
+      "student_ref_hint": 2,
+      "status": "正常"
+    }
+  ]
+}

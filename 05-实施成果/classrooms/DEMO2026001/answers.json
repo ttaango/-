@@ -1,0 +1,14 @@
+{
+  "records": [
+    {
+      "questionId": 1,
+      "studentRef": "ref-a",
+      "option": "A"
+    },
+    {
+      "questionId": 1,
+      "studentRef": "ref-b",
+      "option": "B"
+    }
+  ]
+}

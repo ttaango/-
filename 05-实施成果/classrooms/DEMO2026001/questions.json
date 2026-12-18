@@ -1,0 +1,20 @@
+{
+  "records": [
+    {
+      "id": 1,
+      "text": "信息资源管理的对象？",
+      "options": [
+        {
+          "key": "A",
+          "text": "信息",
+          "correct": true
+        },
+        {
+          "key": "B",
+          "text": "物质"
+        }
+      ],
+      "correctKey": "A"
+    }
+  ]
+}

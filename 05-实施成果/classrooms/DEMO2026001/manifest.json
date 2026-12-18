@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.1",
+  "classroomId": "DEMO2026001",
+  "generatedAt": "2026-12-18T11:45:05.514Z",
+  "fileCount": 7,
+  "privacy": {
+    "pseudonymized": true,
+    "rawIdStored": false,
+    "nameStored": false,
+    "note": "学号经 SHA-256 加盐假名化，姓名不入仓；RAW 映射仅存本地"
+  },
+  "files": [
+    {
+      "path": "classrooms/DEMO2026001/answers.json",
+      "bytes": 115,
+      "sha256": "0f0dac795af203e60e8562ad5be8853d3706ad7ed723943275e9d06a7aa69fe2"
+    },
+    {
+      "path": "classrooms/DEMO2026001/attendance.json",
+      "bytes": 136,
+      "sha256": "ed36f306448eaf87108c039f0cfa899a31f8b1992e3312e61f208dc986799f9c"
+    },
+    {
+      "path": "classrooms/DEMO2026001/audit.json",
+      "bytes": 14,
+      "sha256": "1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432"
+    },
+    {
+      "path": "classrooms/DEMO2026001/danmaku.json",
+      "bytes": 63,
+      "sha256": "8a5b9587b11edf29d9773ab6486a2f4f71f6bd5fea016ae64bfbbee7f2ba5b7e"
+    },
+    {
+      "path": "classrooms/DEMO2026001/questions.json",
+      "bytes": 162,
+      "sha256": "c47e21b12a51d470b54bf6e0c9a20f7af2672282f8d306d397590bd75ec813d2"
+    },
+    {
+      "path": "classrooms/DEMO2026001/roster.json",
+      "bytes": 312,
+      "sha256": "ecd429222dcae5f4eed3259be907b09547cf2d3b75b4bf0e8fe2ebb2d470b880"
+    },
+    {
+      "path": "classrooms/DEMO2026001/stats.json",
+      "bytes": 14,
+      "sha256": "1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432"
+    }
+  ]
+}

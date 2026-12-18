@@ -1,0 +1,125 @@
+{
+  "runAt": "2026-12-18T11:45:05.515Z",
+  "environment": {
+    "node": "v22.22.3"
+  },
+  "summary": {
+    "total": 15,
+    "pass": 15,
+    "fail": 0
+  },
+  "categories": [
+    "正常",
+    "边界",
+    "异常",
+    "安全",
+    "兼容"
+  ],
+  "cases": [
+    {
+      "id": "TC-01",
+      "name": "重复学号检测并跳过",
+      "category": "异常",
+      "status": "PASS",
+      "detail": "跳过行数=2"
+    },
+    {
+      "id": "TC-02",
+      "name": "非法学号行号提示",
+      "category": "异常",
+      "status": "PASS",
+      "detail": "非法行号=第4行"
+    },
+    {
+      "id": "TC-03",
+      "name": "专业缺省填未填写",
+      "category": "边界",
+      "status": "PASS",
+      "detail": "缺省填充数=1"
+    },
+    {
+      "id": "TC-04",
+      "name": "导入汇总成功/跳过计数",
+      "category": "正常",
+      "status": "PASS",
+      "detail": "成功 3 行 / 跳过 2 行（共 5 行），专业缺省填「未填写」1 行"
+    },
+    {
+      "id": "TC-05",
+      "name": "500行名单解析性能 ≤1000ms",
+      "category": "正常",
+      "status": "PASS",
+      "detail": "耗时=1ms"
+    },
+    {
+      "id": "TC-06",
+      "name": "六类数据文件齐全",
+      "category": "正常",
+      "status": "PASS",
+      "detail": "文件数=8"
+    },
+    {
+      "id": "TC-07",
+      "name": "manifest 校验和覆盖率100%",
+      "category": "正常",
+      "status": "PASS",
+      "detail": "校验文件数=7"
+    },
+    {
+      "id": "TC-08",
+      "name": "学号假名化不可逆且无明文",
+      "category": "安全",
+      "status": "PASS",
+      "detail": "student_ref=12位十六进制，明文命中0"
+    },
+    {
+      "id": "TC-09",
+      "name": "掩码格式 前4后2",
+      "category": "安全",
+      "status": "PASS",
+      "detail": "2023****01"
+    },
+    {
+      "id": "TC-10",
+      "name": "正确课堂码通过哈希校验",
+      "category": "正常",
+      "status": "PASS",
+      "detail": "code前缀=CF-"
+    },
+    {
+      "id": "TC-11",
+      "name": "错误课堂码被拒绝且源码无明文比对",
+      "category": "安全",
+      "status": "PASS",
+      "detail": "reason=mismatch"
+    },
+    {
+      "id": "TC-12",
+      "name": "审计记录含时间/假名/动作",
+      "category": "正常",
+      "status": "PASS",
+      "detail": "action=archive"
+    },
+    {
+      "id": "TC-13",
+      "name": "统计正确率与CSV导出",
+      "category": "兼容",
+      "status": "PASS",
+      "detail": "正确率=50%"
+    },
+    {
+      "id": "TC-14",
+      "name": "弹幕去重（已见最大id游标）",
+      "category": "正常",
+      "status": "PASS",
+      "detail": "首拉=2 再拉=0"
+    },
+    {
+      "id": "TC-15",
+      "name": "可复现随机点名（同种子同序列）",
+      "category": "边界",
+      "status": "PASS",
+      "detail": "抽样=r1,r5,r3"
+    }
+  ]
+}

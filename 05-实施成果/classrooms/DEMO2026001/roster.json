@@ -1,0 +1,21 @@
+{
+  "classroomId": "DEMO2026001",
+  "count": 3,
+  "records": [
+    {
+      "student_ref": "3cdd7c027068",
+      "student_masked": "2023****01",
+      "major": "信息资源管理"
+    },
+    {
+      "student_ref": "10b6aec6ce5f",
+      "student_masked": "2023****02",
+      "major": "未填写"
+    },
+    {
+      "student_ref": "e9462187ab21",
+      "student_masked": "2023****03",
+      "major": "信息资源管理"
+    }
+  ]
+}
