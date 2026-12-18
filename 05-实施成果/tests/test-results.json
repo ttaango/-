@@ -1,11 +1,11 @@
 {
-  "runAt": "2026-12-18T11:52:26.672Z",
+  "runAt": "2026-12-18T12:31:49.387Z",
   "environment": {
     "node": "v22.22.3"
   },
   "summary": {
-    "total": 15,
-    "pass": 15,
+    "total": 21,
+    "pass": 21,
     "fail": 0
   },
   "categories": [
@@ -13,7 +13,8 @@
     "边界",
     "异常",
     "安全",
-    "兼容"
+    "兼容",
+    "回归"
   ],
   "cases": [
     {
@@ -120,6 +121,48 @@
       "category": "边界",
       "status": "PASS",
       "detail": "抽样=r1,r5,r3"
+    },
+    {
+      "id": "RG-01",
+      "name": "v1.0 名单导入解析未破坏",
+      "category": "回归",
+      "status": "PASS",
+      "detail": "行数=2（v1.0 parseText 原样可用）"
+    },
+    {
+      "id": "RG-02",
+      "name": "v1.0 列映射推断未破坏",
+      "category": "回归",
+      "status": "PASS",
+      "detail": "映射键=学号/姓名/专业（v1.0 真实签名 guessMapping(parsed)）"
+    },
+    {
+      "id": "RG-03",
+      "name": "v1.0 考勤状态/名单 JSON 生成未破坏",
+      "category": "回归",
+      "status": "PASS",
+      "detail": "JSON 学生数=1"
+    },
+    {
+      "id": "RG-04",
+      "name": "v1.0 云端 15 方法未破坏",
+      "category": "回归",
+      "status": "PASS",
+      "detail": "保留 15/15 个 v1.0 云端方法"
+    },
+    {
+      "id": "RG-05",
+      "name": "v1.0 弹幕/题目/练习入口 DOM 保留",
+      "category": "回归",
+      "status": "PASS",
+      "detail": "五类入口函数全部保留（导入/考勤/上传/弹幕/练习）"
+    },
+    {
+      "id": "RG-06",
+      "name": "增量与 v1.0 命名空间并存",
+      "category": "回归",
+      "status": "PASS",
+      "detail": "ClassFlow(v1.0)+ClassFlowQA(增量) 并存，互不覆盖"
     }
   ]
 }

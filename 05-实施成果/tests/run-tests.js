@@ -188,7 +188,74 @@ chain = chain.then(function () {
     assert(JSON.stringify(a) === JSON.stringify(b) && new Set(a).size === 3, '不可复现或重复');
     return '抽样=' + a.join(',');
   });
-}).then(function () {
+});
+
+/* ---------- v1.0 基线回归（RG-01~RG-06）：真实继承教师发放的 v1.0，五类功能不破坏 ---------- */
+chain = chain.then(function () {
+  var vm = require('vm');
+  var sandbox = {
+    console: console, setTimeout: setTimeout, clearTimeout: clearTimeout,
+    setInterval: setInterval, clearInterval: clearInterval,
+    Promise: Promise, Date: Date, Math: Math, JSON: JSON, TextEncoder: TextEncoder,
+    Blob: function () {}, URL: { createObjectURL: function () {}, revokeObjectURL: function () {} },
+    localStorage: { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} },
+    sessionStorage: { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} },
+    indexedDB: null, location: { pathname: '/index.html' }, fetch: function () {}, btoa: function () {}
+  };
+  sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'classflow.js'), 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'classflow-cloud.js'), 'utf8'), sandbox);
+  global.__browser = sandbox;
+
+  return record('RG-01', 'v1.0 名单导入解析未破坏', '回归', function () {
+    var r = sandbox.ClassFlow.parseText('学号,姓名,专业\n20230001,张三,信息资源管理\n20230002,李四,图书馆学');
+    assert(r && r.rows.length === 2 && r.header.join('/') === '学号/姓名/专业', 'v1.0 parseText 回归失败');
+    return '行数=' + r.rows.length + '（v1.0 parseText 原样可用）';
+  }).then(function () {
+    return record('RG-02', 'v1.0 列映射推断未破坏', '回归', function () {
+      // 注意：v1.0 真实签名是 guessMapping(parsed) —— 传入含 header 的解析结果对象
+      var parsed = sandbox.ClassFlow.parseText('学号,姓名,专业\n20230001,张三,信息资源管理');
+      var m = sandbox.ClassFlow.guessMapping(parsed);
+      assert(m && Object.keys(m).length > 0, 'v1.0 guessMapping 回归失败');
+      return '映射键=' + Object.keys(m).join('/') + '（v1.0 真实签名 guessMapping(parsed)）';
+    });
+  }).then(function () {
+    return record('RG-03', 'v1.0 考勤状态/名单 JSON 生成未破坏', '回归', function () {
+      var s = sandbox.ClassFlow;
+      s.getRoster().学生.push({ 序号: 1, 学号: '20230001', 姓名: '张三', 专业: '信息资源管理', 状态: '正常', 备注: '' });
+      var j = JSON.parse(s.rosterJson());
+      assert(j.学生 && j.学生[0].学号 === '20230001', 'v1.0 rosterJson 回归失败');
+      return 'JSON 学生数=' + j.学生.length;
+    });
+  }).then(function () {
+    return record('RG-04', 'v1.0 云端 15 方法未破坏', '回归', function () {
+      var need = ['sendDanmaku', 'fetchDanmaku', 'hideDanmaku', 'publishQuestion', 'fetchQuestions',
+        'withdrawQuestion', 'submitAnswer', 'fetchAnswers', 'poll', 'checkTeacherCode',
+        'setIdentity', 'getIdentity', 'clearIdentity', 'ready', 'config'];
+      var cloud = sandbox.ClassFlowCloud || {};
+      var missing = need.filter(function (k) { return cloud[k] === undefined; });
+      assert(missing.length === 0, '缺 v1.0 方法: ' + missing.join(','));
+      return '保留 ' + need.length + '/15 个 v1.0 云端方法';
+    });
+  }).then(function () {
+    return record('RG-05', 'v1.0 弹幕/题目/练习入口 DOM 保留', '回归', function () {
+      var src = fs.readFileSync(path.join(__dirname, '..', 'classflow.js'), 'utf8');
+      ['toggleDanmaku', 'openPractice', 'openImport', 'openRoster', 'performUpload'].forEach(function (fn) {
+        assert(src.indexOf('function ' + fn) > -1, 'v1.0 函数缺失: ' + fn);
+      });
+      return '五类入口函数全部保留（导入/考勤/上传/弹幕/练习）';
+    });
+  }).then(function () {
+    return record('RG-06', '增量与 v1.0 命名空间并存', '回归', function () {
+      assert(sandbox.ClassFlow && sandbox.ClassFlowQA && sandbox.ClassFlowCloud && sandbox.ClassFlowCloudQA,
+        '命名空间未并存');
+      return 'ClassFlow(v1.0)+ClassFlowQA(增量) 并存，互不覆盖';
+    });
+  });
+});
+
+chain = chain.then(function () {
   // 写出真实结果
   var out = {
     runAt: new Date().toISOString(),
@@ -198,7 +265,7 @@ chain = chain.then(function () {
       pass: results.filter(function (r) { return r.status === 'PASS'; }).length,
       fail: results.filter(function (r) { return r.status === 'FAIL'; }).length
     },
-    categories: ['正常', '边界', '异常', '安全', '兼容'],
+    categories: ['正常', '边界', '异常', '安全', '兼容', '回归'],
     cases: results
   };
   fs.writeFileSync(path.join(__dirname, 'test-results.json'), JSON.stringify(out, null, 2), 'utf8');

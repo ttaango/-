@@ -196,13 +196,14 @@
 
 <footer>ClassFlow v1.1 · 信息资源管理专业 · 期末上机考试设计成果 · 测试课堂号 DEMO2026001（非生产数据）</footer>
 
-<!-- 引入核心模块（UMD，浏览器挂载到 window.ClassFlow / window.ClassFlowCloud） -->
+<!-- 引入核心模块：真实 v1.0 全文 + 文末增量优化层（ClassFlowQA / ClassFlowCloudQA） -->
 <script src="classflow.js"></script>
 <script src="classflow-cloud.js"></script>
 <script>
 (function(){
   'use strict';
-  var CF = window.ClassFlow, CFC = window.ClassFlowCloud;
+  // 优化算法在增量命名空间 ClassFlowQA / ClassFlowCloudQA；v1.0 原 API 仍在 window.ClassFlow / ClassFlowCloud
+  var CF = window.ClassFlowQA, CFC = window.ClassFlowCloudQA;
   var SALT = 'demo-class-salt-2026';
   var issuedCode = null, issuedHash = null;
   var $ = function(id){return document.getElementById(id);};

@@ -8,12 +8,15 @@
 
 ```
 05-实施成果/
+├── baseline-v1.0/                  # 教师发放的真实 v1.0 源码（原样保留，md5 与原件一致）
+│   ├── classflow.js                # v1.0 主文件（1143 行，名单/考勤/上传/弹幕/练习）
+│   └── classflow-cloud.js          # v1.0 云端数据层（208 行，15 方法 + 2 秒轮询）
 ├── index.html                      # 现场演示页（双击即可在浏览器打开）
-├── classflow.js                    # 核心逻辑：M1/M2/M3/A4 + 公平点名（UMD）
-├── classflow-cloud.js              # 云端互动可靠性适配层（UMD）
+├── classflow.js                    # 优化版 = v1.0 全文 + 增量层（ClassFlowQA）
+├── classflow-cloud.js              # 优化版 = v1.0 全文 + 增量层（ClassFlowCloudQA）
 ├── tests/
-│   ├── run-tests.js                # 自动化测试脚本（15 条，TC-01~TC-15）
-│   └── test-results.json           # 真实运行输出（15/15 通过）
+│   ├── run-tests.js                # 自动化测试（21 条：TC-01~15 + RG-01~06 v1.0 回归）
+│   └── test-results.json           # 真实运行输出（21/21 通过）
 └── classrooms/DEMO2026001/
     ├── roster.json                 # 名单（假名化，无明文）
     ├── attendance.json             # 考勤
@@ -45,7 +48,18 @@ node --check classflow-cloud.js
 node tests/run-tests.js
 ```
 
-预期输出：15 条用例全部 `[PASS]`，汇总"总数 15 | 通过 15 | 失败 0"，并刷新 `tests/test-results.json` 与归档样例文件。
+预期输出：21 条用例全部 `[PASS]`（15 条功能用例 + 6 条 v1.0 基线回归），汇总"总数 21 | 通过 21 | 失败 0"，并刷新 `tests/test-results.json` 与归档样例文件。RG-01~06 会在 vm 模拟浏览器环境加载优化版，验证教师发放的 v1.0 原接口（名单解析、列映射、名单 JSON、云端 15 方法、五类 DOM 入口）完整保留。
+
+### 2.2.1 基线真实性复核（可选）
+
+```bash
+md5sum baseline-v1.0/classflow.js baseline-v1.0/classflow-cloud.js
+# 应与教师发放原件一致：adad0a033c750bed3681346de0302c65 / b4965292293541ad6d5a9aab125405dd
+```
+
+### 2.2.2 与 v1.0 的衔接方式
+
+优化版采用"**真实 v1.0 全文 + 文末增量层**"结构：v1.0 的全部函数与接口原样保留在文件上半部分（浏览器端 `window.ClassFlow` / `window.ClassFlowCloud`），Week15/16 的增量优化挂载在独立命名空间 `window.ClassFlowQA` / `window.ClassFlowCloudQA`，二者并存、互不覆盖。`node --check` 兼容守卫仅在 Node 测试环境生效，浏览器行为与 v1.0 完全一致。
 
 ### 2.3 现场演示
 
