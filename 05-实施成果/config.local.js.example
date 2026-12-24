@@ -1,0 +1,14 @@
+/**
+ * 受控端本地配置模板（示例文件，不含任何真实凭据）
+ *
+ * 使用方法（仅本人本地演示/联网时需要，切勿提交真实值）：
+ *   1. 复制本文件为 config.local.js（已被 .gitignore 排除，不会进仓库）；
+ *   2. 在 index.html 引入 classflow-cloud.js 之前加入 <script src="config.local.js"></script>；
+ *   3. 仅在本地文件中按需填入课堂码或课程公开配置；
+ *   4. 演示与自动化测试默认全走 mock transport，无需本文件。
+ *
+ * 安全边界：交付源码、文档与演示页均不含明文口令或密钥；
+ * 教师身份主流程由 ClassFlowQA 的一次性课堂码 + SHA-256 哈希域校验承担。
+ */
+window.CF_TEACHER_CODE = window.CF_TEACHER_CODE || null;
+window.CF_WBK_PUBLIC_KEY = window.CF_WBK_PUBLIC_KEY || null;

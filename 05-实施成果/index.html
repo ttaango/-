@@ -120,17 +120,17 @@
   <!-- S2 脱敏入仓 -->
   <section id="s2">
     <h2>② 过程化数据脱敏与入仓 <span class="tag">M2 · FR-06~08</span></h2>
-    <p class="desc">名单经 SHA-256 加盐假名化后，连同考勤、弹幕、题目、答卷、统计六类数据写入 <code>classrooms/&lt;id&gt;/</code>，并生成含校验和的 <code>manifest.json</code>。姓名与完整学号不落盘。</p>
+    <p class="desc">名单经 SHA-256 加盐假名化后，连同考勤、弹幕、题目、答卷、统计、审计共七类过程数据写入 <code>classrooms/&lt;id&gt;/</code>，并生成 1 份含校验和的 <code>manifest.json</code>（合计 8 个文件）。姓名与完整学号不落盘。</p>
     <div class="flow">
       <span class="node">原始名单</span><span class="arrow">→</span>
       <span class="node">假名化 pseudonymize()</span><span class="arrow">→</span>
-      <span class="node">六类 JSON</span><span class="arrow">→</span>
+      <span class="node">七类 JSON</span><span class="arrow">→</span>
       <span class="node">manifest 校验和</span><span class="arrow">→</span>
       <span class="node">Git 版本化仓库</span>
     </div>
     <div class="row"><button onclick="runArchive()">模拟归档本堂数据</button></div>
     <div id="archiveOut" class="out">等待归档…</div>
-    <div class="hint">隐私口径：<code>student_ref = SHA256(学号|课堂盐)[0:12]</code> 不可逆；<code>student_masked</code> 仅显示前 4 后 2 位；RAW 映射仅存本地、不上传。全程使用测试课堂号 DEMO2026001，未触碰线上生产数据。</div>
+    <div class="hint">隐私口径：<code>student_ref = SHA256(学号|课堂盐)[0:12]</code> 为单向假名；抗推导强度取决于盐的保密性与学号空间，本期演示盐为公开固定值，不具备生产级抗推导强度，生产使用须改为每课堂随机保密盐（见 <code>04</code> §4.1 残余风险）。<code>student_masked</code> 仅显示前 4 后 2 位；RAW 映射仅存本地、不上传。全程使用测试课堂号 DEMO2026001，未触碰线上生产数据。</div>
   </section>
 
   <!-- S3 身份 -->
@@ -148,7 +148,7 @@
       <div>
         <label>校验结果</label>
         <div id="codeOut" class="hint">等待校验…</div>
-        <div class="hint" style="margin-top:12px">安全边界：源码 / 控制台均不含明文口令字符串（TC-11 已验证命中数 = 0）；一次性码使用后即失效；校验失败写入审计表。</div>
+        <div class="hint" style="margin-top:12px">安全边界：源码 / 控制台均不含明文口令或密钥字符串；v1.0 的 <code>CFG.teacherCode</code> 与 <code>publishableKey</code> 均为运行时注入（默认 <code>null</code>），需由受控端本地配置 <code>window.CF_TEACHER_CODE</code> / <code>window.CF_WBK_PUBLIC_KEY</code>，不落入仓库；本演示区通过 <code>ClassFlowQA</code> 的一次性课堂码哈希域校验展示教师身份流程，校验失败写入审计记录。</div>
       </div>
     </div>
   </section>
@@ -187,9 +187,9 @@
       <tr><th>文件</th><th>作用</th><th>复核方式</th></tr>
       <tr><td>classflow.js</td><td>M1/M2/M3/A4 与公平点名核心逻辑</td><td>node --check classflow.js</td></tr>
       <tr><td>classflow-cloud.js</td><td>弹幕去重 / 降级 / 补拉 / 单定时器</td><td>node --check classflow-cloud.js</td></tr>
-      <tr><td>tests/run-tests.js</td><td>15 条自动化测试（TC-01~TC-15）</td><td>node tests/run-tests.js</td></tr>
-      <tr><td>tests/test-results.json</td><td>真实运行输出（15/15 通过）</td><td>直接查看</td></tr>
-      <tr><td>classrooms/DEMO2026001/</td><td>六类归档数据 + manifest 样例</td><td>查看 JSON，grep 无明文</td></tr>
+      <tr><td>tests/run-tests.js</td><td>24 条自动化测试（TC-01~TC-18 + RG-01~RG-06）</td><td>node tests/run-tests.js</td></tr>
+      <tr><td>tests/test-results.json</td><td>真实运行输出（24/24 通过）</td><td>直接查看</td></tr>
+      <tr><td>classrooms/DEMO2026001/</td><td>七类过程数据 + manifest 样例（共 8 文件）</td><td>查看 JSON，sha256sum 独立复核</td></tr>
     </table>
   </section>
 </div>
@@ -250,6 +250,7 @@
       var out = '✓ 归档成功，生成 ' + files.length + ' 个文件：\n';
       out += files.map(function(f){return '  · ' + f;}).join('\n');
       out += '\n\nmanifest.schemaVersion = ' + a.manifest.schemaVersion + '\n';
+      out += 'manifest.checksumBasis = ' + a.manifest.checksumBasis + '\n';
       out += 'manifest.fileCount    = ' + a.manifest.fileCount + '\n';
       out += 'privacy.rawIdStored   = ' + a.manifest.privacy.rawIdStored + '\n\n';
       out += '脱敏后的名单样例（无明文姓名/学号）：\n';

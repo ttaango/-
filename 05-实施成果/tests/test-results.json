@@ -1,11 +1,11 @@
 {
-  "runAt": "2026-12-18T12:31:49.387Z",
+  "runAt": "2026-12-24T19:00:51.593Z",
   "environment": {
-    "node": "v22.22.3"
+    "node": "v22.23.4"
   },
   "summary": {
-    "total": 21,
-    "pass": 21,
+    "total": 24,
+    "pass": 24,
     "fail": 0
   },
   "categories": [
@@ -47,31 +47,31 @@
     },
     {
       "id": "TC-05",
-      "name": "500行名单解析性能 ≤1000ms",
+      "name": "500行名单解析+校验性能 ≤1000ms",
       "category": "正常",
       "status": "PASS",
-      "detail": "耗时=1ms"
+      "detail": "解析+映射+校验总耗时=2ms"
     },
     {
       "id": "TC-06",
-      "name": "六类数据文件齐全",
+      "name": "七类过程数据+manifest共8文件齐全",
       "category": "正常",
       "status": "PASS",
       "detail": "文件数=8"
     },
     {
       "id": "TC-07",
-      "name": "manifest 校验和覆盖率100%",
+      "name": "manifest 校验和与落盘字节一致",
       "category": "正常",
       "status": "PASS",
-      "detail": "校验文件数=7"
+      "detail": "7/7 重算校验和+字节数 MATCH（sha256sum 可独立复核）"
     },
     {
       "id": "TC-08",
-      "name": "学号假名化不可逆且无明文",
+      "name": "学号单向假名无明文（公开盐，不宣称抗推导）",
       "category": "安全",
       "status": "PASS",
-      "detail": "student_ref=12位十六进制，明文命中0"
+      "detail": "student_ref=12位十六进制，明文命中0，弱盐告警已触发"
     },
     {
       "id": "TC-09",
@@ -123,6 +123,27 @@
       "detail": "抽样=r1,r5,r3"
     },
     {
+      "id": "TC-16",
+      "name": "浏览器无Buffer环境归档不崩溃",
+      "category": "兼容",
+      "status": "PASS",
+      "detail": "7 份校验和 + 8 文件生成成功，无 Buffer 依赖"
+    },
+    {
+      "id": "TC-17",
+      "name": "交付源码无明文密钥且配置运行时注入",
+      "category": "安全",
+      "status": "PASS",
+      "detail": "密钥/明文口令字面量命中0；运行时注入默认null且拒绝进入"
+    },
+    {
+      "id": "TC-18",
+      "name": "375px 移动端按钮尺寸与响应式规则检查",
+      "category": "兼容",
+      "status": "PASS",
+      "detail": "viewport+375px响应式+min-height:40px 规则存在（375px 实际截图待现场人工补录）"
+    },
+    {
       "id": "RG-01",
       "name": "v1.0 名单导入解析未破坏",
       "category": "回归",
@@ -145,24 +166,24 @@
     },
     {
       "id": "RG-04",
-      "name": "v1.0 云端 15 方法未破坏",
+      "name": "v1.0 云端 15 方法真实调用未破坏",
       "category": "回归",
       "status": "PASS",
-      "detail": "保留 15/15 个 v1.0 云端方法"
+      "detail": "15/15 保留；实际调用 setIdentity/getIdentity/checkTeacherCode/poll/clearIdentity 均正常"
     },
     {
       "id": "RG-05",
-      "name": "v1.0 弹幕/题目/练习入口 DOM 保留",
+      "name": "v1.0 DOM 入口真实触发（练习/名单弹窗）",
       "category": "回归",
       "status": "PASS",
-      "detail": "五类入口函数全部保留（导入/考勤/上传/弹幕/练习）"
+      "detail": "真实触发 openPractice() 渲染 ch01~ch09、openRoster() 渲染考勤表、openImport() 渲染 cfInput"
     },
     {
       "id": "RG-06",
       "name": "增量与 v1.0 命名空间并存",
       "category": "回归",
       "status": "PASS",
-      "detail": "ClassFlow(v1.0)+ClassFlowQA(增量) 并存，互不覆盖"
+      "detail": "ClassFlow(v1.0)+ClassFlowQA(增量)+ClassFlowCloud(v1.0)+ClassFlowCloudQA(增量) 并存不覆盖"
     }
   ]
 }

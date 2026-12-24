@@ -1,0 +1,9 @@
+# 本地受控配置（含运行时注入凭据，绝不提交到仓库）
+config.local.js
+*.local.js
+config.local.json
+
+# 演示/核验产生的临时文件
+verify-tmp/
+*.log
+.DS_Store

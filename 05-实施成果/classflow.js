@@ -1358,22 +1358,32 @@
 
     /**
      * 学号假名化与掩码（FR-08，隐私最小必要）。
-     * student_ref = SHA256(学号 + '|' + 课堂盐)[0:12]，不可逆；
+     * student_ref = SHA256(学号 + '|' + 课堂盐)[0:12]，为单向假名；
+     * 抗字典推导强度取决于课堂盐的保密性与学号空间大小：本期演示盐为公开固定值，
+     * 不具备生产级抗推导强度，生产使用须改为每课堂随机盐并保密存储（见 04 §4.1 残余风险）。
      * student_masked 仅显示前 4 后 2 位，如 2023****01。
-     * @returns {Promise<{student_ref:string, student_masked:string}>}
+     * @returns {Promise<{student_ref:string, student_masked:string, warning?:string}>}
      */
     pseudonymize: function (studentId, classroomSalt) {
       var id = String(studentId);
       var masked = id.length >= 6 ? id.slice(0, 4) + '****' + id.slice(-2) : '****';
+      var warning = '';
+      if (!classroomSalt) warning = '课堂盐未注入：假名仅具演示意义，生产环境须使用保密随机盐';
+      else if (!/^\d{8,12}$/.test(id)) warning = '学号长度不足 8 位：假名空间过小，易被枚举推导';
       var self = this;
       return self.sha256Hex(id + '|' + (classroomSalt || '')).then(function (digest) {
-        return { student_ref: digest.slice(0, 12), student_masked: masked };
+        var out = { student_ref: digest.slice(0, 12), student_masked: masked };
+        if (warning) out.warning = warning;
+        return out;
       });
     },
 
     /**
      * 生成 manifest.json（FR-07）。
      * 含字段版本、生成时间、文件清单与每份文件的 SHA-256 校验和。
+     * 校验口径：对与落盘字节完全一致的 JSON.stringify(obj, null, 2) 字符串计算 SHA-256 与 UTF-8 字节数，
+     * 使判卷人可直接用 sha256sum 对仓库文件独立复核（checksumBasis 字段声明该口径）。
+     * 浏览器环境无全局 Buffer，故使用 typeof 存在性判断并回退到 TextEncoder。
      * @param {object} files { 文件名: 内容对象 }
      */
     buildManifest: function (files, meta) {
@@ -1381,17 +1391,17 @@
       var self = this;
       var names = Object.keys(files).sort();
       return Promise.all(names.map(function (name) {
-        return self.sha256Hex(self.stableStringify(files[name])).then(function (sum) {
-          return {
-            path: name,
-            bytes: Buffer.byteLength ? Buffer.byteLength(self.stableStringify(files[name]), 'utf8')
-              : self.stableStringify(files[name]).length,
-            sha256: sum
-          };
+        var text = JSON.stringify(files[name], null, 2);
+        var bytes = (typeof Buffer !== 'undefined' && Buffer.byteLength)
+          ? Buffer.byteLength(text, 'utf8')
+          : new TextEncoder().encode(text).length;
+        return self.sha256Hex(text).then(function (sum) {
+          return { path: name, bytes: bytes, sha256: sum };
         });
       })).then(function (entries) {
         return {
           schemaVersion: meta.schemaVersion || '1.1',
+          checksumBasis: 'pretty-json-2-space-utf8',
           classroomId: meta.classroomId || 'DEMO2026001',
           generatedAt: meta.generatedAt || new Date().toISOString(),
           fileCount: entries.length,
@@ -1420,7 +1430,7 @@
       var base = 'classrooms/' + classroomId + '/';
       var roster = datasets.roster || [];
       // 假名化名单：无明文学号、无姓名
-      return Promise.all(roster.map(function ( stu) {
+      return Promise.all(roster.map(function (stu) {
         return self.pseudonymize(stu.studentId, salt).then(function (p) {
           return { student_ref: p.student_ref, student_masked: p.student_masked, major: stu.major || '未填写' };
         });

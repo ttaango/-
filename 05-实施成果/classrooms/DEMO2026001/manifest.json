@@ -1,7 +1,8 @@
 {
   "schemaVersion": "1.1",
+  "checksumBasis": "pretty-json-2-space-utf8",
   "classroomId": "DEMO2026001",
-  "generatedAt": "2026-12-18T12:31:49.382Z",
+  "generatedAt": "2026-12-24T19:00:51.580Z",
   "fileCount": 7,
   "privacy": {
     "pseudonymized": true,
@@ -12,38 +13,38 @@
   "files": [
     {
       "path": "classrooms/DEMO2026001/answers.json",
-      "bytes": 115,
-      "sha256": "0f0dac795af203e60e8562ad5be8853d3706ad7ed723943275e9d06a7aa69fe2"
+      "bytes": 191,
+      "sha256": "e9277ab6229105aafe969548b61490836267c89567df29445892f23bdad949ad"
     },
     {
       "path": "classrooms/DEMO2026001/attendance.json",
-      "bytes": 136,
-      "sha256": "ed36f306448eaf87108c039f0cfa899a31f8b1992e3312e61f208dc986799f9c"
+      "bytes": 222,
+      "sha256": "2e0561a82fcdfe2145e64d0334f6bcfeea11dbf7a7f1d3e0abae7e8a9c1917e3"
     },
     {
       "path": "classrooms/DEMO2026001/audit.json",
-      "bytes": 14,
-      "sha256": "1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432"
+      "bytes": 19,
+      "sha256": "a4e17ae4dae862aae9f36cf63d5e892e9bfb67264b917b1febd1c786ddedef7b"
     },
     {
       "path": "classrooms/DEMO2026001/danmaku.json",
-      "bytes": 63,
-      "sha256": "8a5b9587b11edf29d9773ab6486a2f4f71f6bd5fea016ae64bfbbee7f2ba5b7e"
+      "bytes": 105,
+      "sha256": "f8824a907fffa18d3d40373d2fd219c6afae57451bc417a1d4a258801c4f84fc"
     },
     {
       "path": "classrooms/DEMO2026001/questions.json",
-      "bytes": 162,
-      "sha256": "c47e21b12a51d470b54bf6e0c9a20f7af2672282f8d306d397590bd75ec813d2"
+      "bytes": 315,
+      "sha256": "312bdc6b277e3d9f53a5f6c052e307ac898119b235db10e97d6a006a66d67fc7"
     },
     {
       "path": "classrooms/DEMO2026001/roster.json",
-      "bytes": 312,
-      "sha256": "ecd429222dcae5f4eed3259be907b09547cf2d3b75b4bf0e8fe2ebb2d470b880"
+      "bytes": 430,
+      "sha256": "ce119da71d52e98d240cfa739d6d05665daf8fa09ab923f8c6abde848b7977d6"
     },
     {
       "path": "classrooms/DEMO2026001/stats.json",
-      "bytes": 14,
-      "sha256": "1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432"
+      "bytes": 19,
+      "sha256": "a4e17ae4dae862aae9f36cf63d5e892e9bfb67264b917b1febd1c786ddedef7b"
     }
   ]
 }

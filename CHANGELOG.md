@@ -5,6 +5,31 @@
 
 ---
 
+## [1.3.0] — 2026-12-25 — 依据第三方核验清单修复 P0/P1/P2 风险与文档口径（交互 A7）
+
+### 改动文件与原因
+| 文件 | 改动 | 原因 |
+| --- | --- | --- |
+| `05-实施成果/classflow-cloud.js` | `publishableKey`/`teacherCode` 改为运行时注入（默认 null）；`checkTeacherCode` 未注入时明确拒绝 | 消除交付源码中的密钥形态字面量（P0 一票否决风险），避免静默失败 |
+| `05-实施成果/classflow.js` | `buildManifest` 改用 `typeof Buffer` + `TextEncoder` 回退，并对落盘字节计算 SHA-256/字节数、新增 `checksumBasis`；`pseudonymize` 增弱盐/短学号 `warning` | 修复浏览器归档必崩（DEF-03/P1）与 manifest 校验和无法独立复核（DEF-04/P2）；降级"不可逆"表述并显式声明残余风险 |
+| `05-实施成果/index.html` | 同步 8 文件/七类数据、24 条用例、凭据注入安全边界与假名化风险口径 | 消除文档与界面表述不一致 |
+| `05-实施成果/tests/run-tests.js` | 21→24 条：新增 TC-16/17/18，强化 TC-05/07、RG-04/05 为真实执行断言 | 补浏览器无 Buffer 路径、凭据注入化、移动端规则与 v1.0 真实回归 |
+| `.gitignore`、`05-实施成果/config.local.js.example`（新增） | 收纳本地受控配置模板 | 凭据不落仓库 |
+| `05-实施成果/classrooms/DEMO2026001/*.json` | 按新口径刷新归档样例与 manifest | 使 `sha256sum` 7/7 一致 |
+| `00`~`08` 全部文档、`CHANGELOG.md`、`90-演示材料/演示演讲稿.md` | 统一 24 用例、8 文件、1603/415 行、接口方法数、追踪矩阵 FR-01/FR-12、DS-01、图后说明、痛点归属表、假名化残余风险与合规声明；演讲稿移出根目录 | 消除十余处同一事实两套说法（每处 −3）；整理交付目录 |
+| `08-AI交互过程证明.md` | 新增交互 A7、人机分工、采纳/不采纳理由与核验记录 | 如实留存第三方核验与修复过程 |
+
+### 验证命令与结果
+```bash
+cd 05-实施成果
+node --check classflow.js && node --check classflow-cloud.js   # exit 0
+node tests/run-tests.js                                       # 总数 24 | 通过 24 | 失败 0
+cd classrooms/DEMO2026001 && sha256sum roster.json attendance.json danmaku.json questions.json answers.json stats.json audit.json
+# 7/7 与 manifest.json 一致
+```
+
+---
+
 ## [1.2.0] — 2026-12-18 — 基于教师发放的真实 v1.0 重做增量（交互 A6）
 
 ### 背景
@@ -14,11 +39,11 @@
 | 文件 | 改动 | 原因 |
 | --- | --- | --- |
 | `05-实施成果/baseline-v1.0/classflow.js`、`classflow-cloud.js`（新增） | 教师发放的 v1.0 源码**原样保存**，md5 与原件逐字节一致 | 作为"以 v1.0 为起点"的可核验证据 |
-| `05-实施成果/classflow.js` | 重建为"真实 v1.0 全文（1144 行）+ 文末增量层（ClassFlowQA，17 方法）"；v1.0 原 4 方法完全保留 | 使优化版真实继承基线，而非平行实现 |
+| `05-实施成果/classflow.js` | 重建为"真实 v1.0 全文（1143 行）+ 文末增量层（ClassFlowQA，17 方法）"；v1.0 原 4 方法完全保留 | 使优化版真实继承基线，而非平行实现 |
 | `05-实施成果/classflow-cloud.js` | 重建为"真实 v1.0 全文（15 云端方法）+ 增量层（ClassFlowCloudQA）"；移除硬编码明文口令改为运行时注入 | 保留 15 方法 + 满足 NFR-03 无明文口令 |
 | `05-实施成果/index.html` | 演示页全局由 `ClassFlow` 改指向增量命名空间 `ClassFlowQA`/`ClassFlowCloudQA` | 增量算法改挂独立命名空间，v1.0 原 API 不再被覆盖 |
 | `05-实施成果/tests/run-tests.js` | 新增 RG-01~RG-06 六项 v1.0 基线回归（vm 浏览器沙箱验证原接口保留） | 证明"不破坏 v1.0 五类功能" |
-| `03-总体设计.md` §5 | 接口清单按真实源码逐行重写：15 云端方法（如 `sendDanmaku(text)`）、8 主文件方法、8 增量接口；纠正此前推测签名 | 此前签名与真实 v1.0 不符 |
+| `03-总体设计.md` §5 | 接口清单按真实源码逐行重写：15 云端方法（如 `sendDanmaku(text)`）、主文件对外 4 项+内部 4 项；纠正此前推测签名（增量接口数在 `[1.3.0]` 中进一步校准为 17+4） | 此前签名与真实 v1.0 不符 |
 | `02` NFR-03、`04` §4.1/§2、`08` D8 | 修正安全扫描口径（交付源码 vs 基线证据）、签名口径说明、补记交互 A6 | 使文档与真实基线、诚信记录一致 |
 
 ### 验证

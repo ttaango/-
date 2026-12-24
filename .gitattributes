@@ -1,0 +1,5 @@
+# 保证归档 JSON 与源码在任意平台检出后字节一致，使 manifest 的 sha256 可被 sha256sum 独立复核
+*.json text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.md text eol=lf

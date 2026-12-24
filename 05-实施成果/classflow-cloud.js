@@ -17,7 +17,9 @@
   var CFG = {
     endpoint: "https://isad-classflow.app.workbuddy.host",
     oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
-    publishableKey: "wbpk_toVO64kJ8hHUM8rxfKeMGi_DJbJQYTwlr8gceOzDv9EeggtRH553m6N",
+    /* [安全改进] v1.0 曾硬编码课程公开配置 key；交付版改为运行时注入，源码不保留任何密钥形态字符串。
+       真实联网调用须由受控端本地注入 window.CF_WBK_PUBLIC_KEY（不提交到仓库）；演示/测试全走 mock transport。 */
+    publishableKey: (typeof window !== "undefined" && window.CF_WBK_PUBLIC_KEY) || null,
     sdkLocal: "../vendor/workbuddy-cloud-sdk.global.js",
     sdkCdn: "https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js",
     /* [M3 改进] v1.0 曾在此硬编码明文演示口令；交付版移除，改为运行时注入（不落源码）。
@@ -89,7 +91,12 @@
     state.identity = null;
     try { localStorage.removeItem(ID_KEY); } catch(e){}
   }
-  function checkTeacherCode(code){ return trim(code) === CFG.teacherCode; }
+  function checkTeacherCode(code){
+    /* 未注入教师码时明确拒绝并给出配置提示，避免静默失败被误判为"口令错误"；
+       真实凭据仅由受控端本地注入 window.CF_TEACHER_CODE，绝不写入源码或控制台。 */
+    if(CFG.teacherCode === null || CFG.teacherCode === undefined) return false;
+    return trim(code) === CFG.teacherCode;
+  }
 
   /* ---------------- 弹幕 ---------------- */
   function sendDanmaku(text){
