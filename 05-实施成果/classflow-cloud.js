@@ -245,7 +245,15 @@
       _state: state,
       sendDanmaku: function (classroomId, content, clientId) {
         if (!content || !String(content).trim()) return Promise.reject(new Error('empty content'));
-        var item = { id: nextId(), classroomId: classroomId, content: String(content), clientId: clientId, createdAt: Date.now() };
+        var text = String(content).trim();
+        /* 内容去重：同一学生（clientId）在本次课堂已发过完全相同内容则拦截，防重复刷屏；
+           与同步层的「已见最大 id 游标」互补（游标保证同一条弹幕不会被重复拉取显示）。 */
+        var repeated = state.danmaku.some(function (d) {
+          return !d.hidden && d.classroomId === classroomId && d.clientId === clientId &&
+            String(d.content).trim() === text;
+        });
+        if (repeated) return Promise.reject(new Error('duplicate danmaku content (same student)'));
+        var item = { id: nextId(), classroomId: classroomId, content: text, clientId: clientId, createdAt: Date.now() };
         state.danmaku.push(item);
         return Promise.resolve(item);
       },

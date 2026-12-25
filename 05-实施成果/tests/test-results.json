@@ -1,11 +1,11 @@
 {
-  "runAt": "2026-12-25T03:55:32.527Z",
+  "runAt": "2026-12-25T09:43:26.531Z",
   "environment": {
     "node": "v22.23.4"
   },
   "summary": {
-    "total": 24,
-    "pass": 24,
+    "total": 26,
+    "pass": 26,
     "fail": 0
   },
   "categories": [
@@ -50,7 +50,7 @@
       "name": "500行名单解析+校验性能 ≤1000ms",
       "category": "正常",
       "status": "PASS",
-      "detail": "解析+映射+校验总耗时=1ms"
+      "detail": "解析+映射+校验总耗时=2ms"
     },
     {
       "id": "TC-06",
@@ -142,6 +142,20 @@
       "category": "兼容",
       "status": "PASS",
       "detail": "viewport+375px响应式+min-height:40px 规则存在（375px 实际截图待现场人工补录）"
+    },
+    {
+      "id": "TC-19",
+      "name": "弹幕内容去重（同一学生重复相同内容被拦截）",
+      "category": "边界",
+      "status": "PASS",
+      "detail": "拦截=2 放行=3 拉取=3（不同学生/不同内容正常放行）"
+    },
+    {
+      "id": "TC-20",
+      "name": "演示页一键开课与互动模拟入口完整",
+      "category": "兼容",
+      "status": "PASS",
+      "detail": "一键开课/下课归档/学生教师切换/内容去重/随机盐入口齐全"
     },
     {
       "id": "RG-01",

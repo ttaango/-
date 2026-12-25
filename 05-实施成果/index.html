@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClassFlow v1.1 · 优化成果演示</title>
+<title>ClassFlow 课堂互动优化 · 成果演示</title>
 <style>
   :root{
     --bg:#f5f7fb; --card:#ffffff; --ink:#1f2733; --sub:#6b7688; --line:#e3e8f0;
@@ -15,7 +15,7 @@
     background:var(--bg);color:var(--ink);line-height:1.6}
   header{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;padding:26px 32px}
   header h1{margin:0;font-size:24px;letter-spacing:.5px}
-  header p{margin:6px 0 0;opacity:.9;font-size:14px}
+  header p{margin:6px 0 0;opacity:.92;font-size:14px}
   .badges{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
   .badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
     padding:3px 10px;border-radius:20px;font-size:12px}
@@ -29,10 +29,12 @@
     padding:22px 24px;margin-top:20px;box-shadow:0 2px 10px rgba(31,39,51,.04)}
   section h2{margin:0 0 4px;font-size:19px}
   .tag{display:inline-block;font-size:11px;color:var(--brand);background:var(--chip);
-    padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle}
+    padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle;font-weight:400}
   .desc{color:var(--sub);font-size:13.5px;margin:0 0 16px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  @media(max-width:480px){header{padding:20px 16px}.wrap{padding:14px 12px 40px}
+    section{padding:18px 16px}h2{font-size:17px}table{table-layout:fixed}}
   textarea,input,select{font-family:inherit;font-size:13.5px;border:1px solid var(--line);
     border-radius:8px;padding:9px 11px;width:100%;outline:none}
   textarea:focus,input:focus{border-color:var(--brand)}
@@ -41,10 +43,11 @@
   button{font-family:inherit;font-size:13.5px;border:none;border-radius:8px;padding:9px 16px;
     background:var(--brand);color:#fff;cursor:pointer;min-height:40px}
   button:hover{filter:brightness(1.07)}
+  button:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
   button.ghost{background:#eef2ff;color:var(--brand)}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
   table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;overflow-wrap:anywhere}
   th{background:#f8fafc;color:var(--sub);font-weight:600}
   tr.dup td{background:#fff1f0;color:var(--err)}
   tr.bad td{background:#fff8e6;color:var(--warn)}
@@ -70,12 +73,19 @@
   footer{text-align:center;color:var(--sub);font-size:12px;padding:24px}
   .hint{font-size:12px;color:var(--sub);background:#f8fafc;border-left:3px solid var(--brand);
     padding:8px 12px;margin-top:10px;border-radius:0 6px 6px 0}
+  .start-card{border:2px solid #cdd9ff;background:linear-gradient(135deg,#f7f9ff,#ffffff)}
+  .state{font-size:13px;font-weight:600;color:var(--ok)}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12.5px;color:var(--sub)}
+  .steps .step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+  .steps .arrow{color:var(--brand);font-weight:bold}
   .sim-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
   .sim-mask[hidden]{display:none}
   .sim-card{background:var(--card);border-radius:14px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:20px 22px}
   .sim-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   .sim-head h3{margin:0;font-size:18px}
   .sim-meta{font-size:12px;color:var(--sub);margin-top:4px}
+  .sim-banner{font-size:12.5px;color:var(--brand);background:var(--chip);border-radius:8px;
+    padding:8px 12px;margin-top:12px}
   .sim-tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
   .sim-pane{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
   .sim-pane h4{margin:0 0 8px;font-size:14px}
@@ -83,80 +93,103 @@
   .sim-list li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
   .sim-list li:last-child{border-bottom:none}
   .sim-empty{font-size:12px;color:var(--sub)}
+  .sim-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 </style>
 </head>
 <body>
 <header>
-  <h1>ClassFlow v1.1 · 课堂互动系统优化成果</h1>
-  <p>《信息系统分析与设计》期末上机 · 阶段五实施成果 · 面向真实课堂的过程留痕与考核公平</p>
+  <h1>ClassFlow 课堂互动优化 · 成果演示</h1>
+  <p>《信息系统分析与设计》期末上机 · 点按钮即可当场运行 · 所有姓名、学号、课堂号均为虚构测试数据</p>
   <div class="badges">
-    <span class="badge">M1 名单质量</span>
-    <span class="badge">M2 过程数据入仓</span>
-    <span class="badge">M3 身份可信</span>
-    <span class="badge">A4 统计增强</span>
-    <span class="badge">可复现随机点名</span>
+    <span class="badge">名单检查</span>
+    <span class="badge">课后归档</span>
+    <span class="badge">教师身份</span>
+    <span class="badge">弹幕与答题</span>
+    <span class="badge">答题统计</span>
+    <span class="badge">随机点名</span>
   </div>
 </header>
 
 <div class="wrap">
   <div class="nav">
-    <a href="#s1">① 名单质量</a>
-    <a href="#s2">② 脱敏与入仓</a>
-    <a href="#s3">③ 身份可信</a>
-    <a href="#s4">④ 弹幕可靠性</a>
+    <a href="#start">▶ 一键开课</a>
+    <a href="#s1">① 名单检查</a>
+    <a href="#s2">② 课后归档</a>
+    <a href="#s3">③ 教师身份</a>
+    <a href="#s4">④ 弹幕与答题</a>
     <a href="#s5">⑤ 统计与点名</a>
-    <a href="#s6">交付与运行</a>
+    <a href="#s6">⑥ 复核说明</a>
   </div>
 
-  <!-- S1 名单质量 -->
+  <!-- 一键开课 -->
+  <section id="start" class="start-card">
+    <h2>整堂课怎么演？ <span class="tag">一键开课 · 本地模拟</span></h2>
+    <p class="desc">按真实上课顺序走一遍：<b>教师开课 → 学生发弹幕 → 教师出题 → 学生作答 → 教师看统计 → 下课归档</b>。点「一键开课」会生成一次性课堂码并打开互动面板（默认以教师身份进入，面板里可随时切换学生 / 教师）。全程只用本页内存模拟，<b>不联网、不写云端、不写仓库</b>。</p>
+    <div class="row">
+      <button onclick="oneClickStart()">▶ 一键开课（演示）</button>
+      <button class="ghost" onclick="oneClickEnd()">下课并生成归档</button>
+      <span id="classState" class="state">尚未开课</span>
+    </div>
+    <div class="steps">
+      <span class="step">1 教师开课（生成课堂码）</span><span class="arrow">→</span>
+      <span class="step">2 学生发弹幕</span><span class="arrow">→</span>
+      <span class="step">3 教师出题</span><span class="arrow">→</span>
+      <span class="step">4 学生作答</span><span class="arrow">→</span>
+      <span class="step">5 教师看统计</span><span class="arrow">→</span>
+      <span class="step">6 下课归档</span>
+    </div>
+    <div class="hint">只想单看某一项也可以：下面 ①～⑤ 每个分区都有独立按钮，随时可点，互不影响。</div>
+  </section>
+
+  <!-- S1 名单检查 -->
   <section id="s1">
-    <h2>① 名单导入健壮性 <span class="tag">M1 · FR-01~05</span></h2>
-    <p class="desc">粘贴名单后自动识别重复学号、非法学号（非 8–12 位数字）、专业缺省，并给出可复核的行号与导入汇总。下面是真实调用 <code>classflow.js</code> 的运行结果。</p>
+    <h2>① 名单检查：自动找出有问题的行 <span class="tag">M1 名单导入健壮性 · FR-01~05</span></h2>
+    <p class="desc">粘贴名单后点按钮，系统逐行检查三类问题：<b>学号重复</b>、<b>学号不是 8–12 位数字</b>、<b>专业没填</b>（自动补「未填写」但不丢行），并在预览表里标出问题行和行号，最后给出「成功几行 / 跳过几行」的汇总。下面是真实调用 <code>classflow.js</code> 的结果。</p>
     <div class="grid">
       <div>
-        <label>名单数据（CSV，首行为表头）</label>
+        <label>名单数据（每行一个学生，第一行是表头）</label>
         <textarea id="rosterInput">学号,姓名,专业
 20230001,张三,信息资源管理
 20230002,李四,
 20230001,王五,图书馆学
 12345,赵六,档案学
 20230003,钱七,信息资源管理</textarea>
-        <div class="row"><button onclick="runRoster()">校验并预览</button><button class="ghost" onclick="resetRoster()">还原示例</button></div>
+        <div class="row"><button onclick="runRoster()">检查名单并预览</button><button class="ghost" onclick="resetRoster()">还原示例</button></div>
       </div>
       <div>
-        <label>校验结果预览（红色=重复 / 黄色=非法 / 浅黄=专业缺省）</label>
-        <div id="rosterOut" class="hint">点击左侧按钮运行校验…</div>
+        <label>检查结果（红色＝学号重复 / 黄色＝学号不合法 / 浅黄＝专业没填）</label>
+        <div id="rosterOut" class="hint">页面打开后会自动检查一次；修改名单后再点「检查名单并预览」。</div>
       </div>
     </div>
   </section>
 
-  <!-- S2 脱敏入仓 -->
+  <!-- S2 课后归档 -->
   <section id="s2">
-    <h2>② 过程化数据脱敏与入仓 <span class="tag">M2 · FR-06~08</span></h2>
-    <p class="desc">名单经 SHA-256 加盐假名化后，连同考勤、弹幕、题目、答卷、统计、审计共七类过程数据写入 <code>classrooms/&lt;id&gt;/</code>，并生成 1 份含校验和的 <code>manifest.json</code>（合计 8 个文件）。姓名与完整学号不落盘。</p>
+    <h2>② 课后归档：隐去姓名学号，打包存进仓库 <span class="tag">M2 过程数据入仓 · FR-06~08</span></h2>
+    <p class="desc">把一节课产生的 <b>名单、考勤、弹幕、题目、答卷、统计、审计</b> 共 7 类数据，去掉姓名、把学号变成读不出原值的代号（<b>假名化</b>）后，生成 7 个 JSON 文件 + 1 份文件清单 <code>manifest.json</code>（记录每个文件的 SHA-256 校验和，用于事后核对有没有被改动），合计 8 个文件，存放在 <code>classrooms/&lt;课堂号&gt;/</code>。</p>
     <div class="flow">
       <span class="node">原始名单</span><span class="arrow">→</span>
-      <span class="node">假名化 pseudonymize()</span><span class="arrow">→</span>
-      <span class="node">七类 JSON</span><span class="arrow">→</span>
-      <span class="node">manifest 校验和</span><span class="arrow">→</span>
-      <span class="node">Git 版本化仓库</span>
+      <span class="node">学号变成代号 pseudonymize()</span><span class="arrow">→</span>
+      <span class="node">7 类数据 JSON</span><span class="arrow">→</span>
+      <span class="node">文件清单与校验和 manifest</span><span class="arrow">→</span>
+      <span class="node">Git 仓库（可追溯）</span>
     </div>
-    <div class="row"><button onclick="runArchive()">模拟归档本堂数据</button></div>
-    <div id="archiveOut" class="out">等待归档…</div>
-    <div class="hint">隐私口径：<code>student_ref = SHA256(学号|课堂盐)[0:12]</code> 为单向假名；抗推导强度取决于盐的保密性与学号空间，本期演示盐为公开固定值，不具备生产级抗推导强度，生产使用须改为每课堂随机保密盐（见 <code>04</code> §4.1 残余风险）。<code>student_masked</code> 仅显示前 4 后 2 位；RAW 映射仅存本地、不上传。全程使用测试课堂号 DEMO2026001，未触碰线上生产数据。</div>
+    <div class="row"><button onclick="runArchive()">生成归档文件（8 个）</button></div>
+    <div id="archiveOut" class="out">等待生成…</div>
+    <div class="hint"><b>课堂盐是什么？</b>就是算代号时额外拼进去的一小段字符：<code>student_ref = SHA256(学号 + "|" + 课堂盐)</code> 取前 12 位。学号只有 8–12 位，不带盐容易被逐个试出来；带上本页随机生成的盐、每堂课一换，同一学号在不同课堂的代号就不同，也无法跨课堂追踪。本页的盐在打开页面时随机生成、只存在内存里（刷新即换），但仍属于演示级，学号空间小、盐对页面使用者可见，<b>不宣称生产级抗推导</b>；生产使用须改为每课堂随机保密盐并由受控端保管（见 <code>04</code> §4.1 残余风险）。<code>student_masked</code> 只显示前 4 后 2 位（如 <code>2023****01</code>）；原始名单与真实对应关系只存本地、不上传。全程使用测试课堂号 DEMO2026001，未触碰线上生产数据。</div>
   </section>
 
-  <!-- S3 身份 -->
+  <!-- S3 教师身份 -->
   <section id="s3">
-    <h2>③ 教师身份可信 <span class="tag">M3 · FR-09~10</span></h2>
-    <p class="desc">移除前端明文口令比对，改为一次性课堂码 + SHA-256 加盐哈希，在哈希域比对。下方先由系统签发一次性码（演示），再用它或错误码校验，结果实时显示。</p>
+    <h2>③ 教师身份：用一次性课堂码，不在网页里存密码 <span class="tag">M3 教师身份改进 · FR-09~10</span></h2>
+    <p class="desc">原来的做法是把教师口令直接写在网页代码里比对，谁看源码都能找到。现在改成：系统临时发一个<b>一次性课堂码</b>，网页只保存它的<b>哈希值</b>（不可还原的摘要），校验时比对哈希；输错会记入审计记录。点「生成课堂码」试试，再用它或错误码校验。</p>
     <div class="grid">
       <div>
-        <label>一次性课堂码（点击签发后自动填入）</label>
-        <div class="row"><input id="codeInput" placeholder="点击右侧按钮签发"><button class="ghost" onclick="issueCode()">签发课堂码</button></div>
-        <label>课堂盐（演示用，非真实凭据）</label>
-        <input id="saltInput" value="demo-class-salt-2026">
-        <div class="row"><button onclick="verifyCode()">校验身份</button><button class="ghost" onclick="wrongCode()">尝试错误码</button></div>
+        <label>一次性课堂码（点右边按钮生成并自动填入）</label>
+        <div class="row"><input id="codeInput" placeholder="点击右侧按钮生成"><button class="ghost" onclick="issueCode()">生成课堂码</button></div>
+        <label>课堂盐（本页打开时随机生成，演示用，非真实凭据）</label>
+        <input id="saltInput" value="">
+        <div class="row"><button onclick="verifyCode()">校验这个码</button><button class="ghost" onclick="wrongCode()">故意输错试试</button></div>
       </div>
       <div>
         <label>校验结果</label>
@@ -166,28 +199,28 @@
     </div>
   </section>
 
-  <!-- S4 弹幕可靠性 -->
+  <!-- S4 弹幕与答题 -->
   <section id="s4">
-    <h2>④ 云端互动可靠性 <span class="tag">A2 · FR-11 / NFR-05</span></h2>
-    <p class="desc">以已见最大 id 为游标去重，连续失败 3 次降级提示并停止空转，窗口重新可见时补拉一次，单一定时器守卫避免叠加。</p>
-    <div class="row"><button onclick="runDanmaku()">演示：发 2 条弹幕 → 拉取 → 再拉取</button><button class="ghost" onclick="openLiveSim('student')">进入课堂互动模拟（学生 / 教师）</button></div>
+    <h2>④ 弹幕与答题：学生发、教师收、不重复 <span class="tag">A2 云端互动可靠性 · FR-11</span></h2>
+    <p class="desc">点上方「一键开课」或本区右侧按钮，就能在本地模拟面板里扮演学生和教师：<b>学生发弹幕、教师出题、学生作答、教师看统计</b>。本区左侧按钮单独演示「去重」：系统用<b>已见最大编号（id 游标）</b>记录收到哪里，同一条弹幕不会被重复拉取显示；同一位学生连续发<b>完全相同的内容</b>会被内容去重拦截。此外连续失败 3 次会降级提示并停止空转，窗口重新可见时补拉一次，定时器只有一个不会叠加。</p>
+    <div class="row"><button onclick="runDanmaku()">去重演示：发 2 条 → 拉取 → 再拉取</button><button class="ghost" onclick="openLiveSim('student')">进入课堂互动（学生 / 教师）</button></div>
     <div id="danmakuOut" class="out">等待演示…</div>
-    <div class="hint">「课堂互动模拟」底层复用 <code>ClassFlowCloudQA.createMockTransport()</code> 与 <code>createSync()</code>，可切换学生 / 教师身份发弹幕、发布题目、答题与统计；数据仅存本页内存，<b>不联网、不写云端、不写仓库</b>。请使用本区按钮进入模拟，勿点页尾的 CF 悬浮条（那是 v1.0 真实云端入口，现场演示不发真弹幕）。</div>
+    <div class="hint">「课堂互动（学生 / 教师）」底层复用 <code>ClassFlowCloudQA.createMockTransport()</code> 与 <code>createSync()</code>；数据只存在本页内存，<b>不联网、不写云端、不写仓库</b>，关闭即清空。请用本区或上方的按钮进入模拟，<b>不要点页尾的 CF 悬浮条</b>（那是 v1.0 真实云端入口，现场演示不发真弹幕）。</div>
   </section>
 
   <!-- S5 统计与点名 -->
   <section id="s5">
-    <h2>⑤ 答题统计增强 + 公平随机点名 <span class="tag">A4 / 公平性</span></h2>
-    <p class="desc">统计各选项人数与占比、正确率，支持 CSV 导出与空状态；随机点名使用带种子的确定性 PRNG，同一课堂种子必得同一序列，可复现、可审计。</p>
+    <h2>⑤ 答题统计与随机点名 <span class="tag">A4 答题统计增强 / 公平性</span></h2>
+    <p class="desc">统计每个选项的人数和占比、整体正确率，支持导出 CSV（带 BOM，Excel 可直接打开）和无作答时的空状态；随机点名用带种子的确定性算法，同一个种子每次抽到的人和顺序都一样，事后可复核。</p>
     <div class="grid">
       <div>
-        <label>题目：信息资源管理的直接对象是？（正确答案 A）</label>
-        <div class="row"><button onclick="runStats()">计算统计</button><button class="ghost" onclick="exportCsv()">导出 CSV</button></div>
-        <div id="statsOut" class="hint">等待计算…</div>
+        <label>示例题目：信息资源管理的直接对象是？（正确答案 A）</label>
+        <div class="row"><button onclick="runStats()">统计答题结果</button><button class="ghost" onclick="exportCsv()">导出 CSV</button></div>
+        <div id="statsOut" class="hint">等待统计…</div>
       </div>
       <div>
-        <label>可复现随机点名（种子固定为 42）</label>
-        <div class="row"><button onclick="runRoll()">抽取 3 名</button></div>
+        <label>随机点名（种子固定为 42，可复现）</label>
+        <div class="row"><button onclick="runRoll()">抽取 3 人</button></div>
         <div id="rollOut" class="hint">等待抽取…</div>
       </div>
     </div>
@@ -195,15 +228,15 @@
 
   <!-- S6 交付 -->
   <section id="s6">
-    <h2>交付与运行说明</h2>
-    <p class="desc">本页为纯静态演示，直接双击 <code>index.html</code> 即可在浏览器打开；核心逻辑来自 <code>classflow.js</code> 与 <code>classflow-cloud.js</code>，无需联网、无需后端、不写任何线上数据。</p>
+    <h2>交付与复核说明</h2>
+    <p class="desc">本页是纯静态演示，直接双击 <code>index.html</code> 即可用浏览器打开；核心逻辑来自 <code>classflow.js</code> 与 <code>classflow-cloud.js</code>，无需联网、无需后端、不写任何线上数据。页面上的每个按钮都真实调用这两个文件里的函数，不是写死的假结果。</p>
     <table>
       <tr><th>文件</th><th>作用</th><th>复核方式</th></tr>
-      <tr><td>classflow.js</td><td>M1/M2/M3/A4 与公平点名核心逻辑</td><td>node --check classflow.js</td></tr>
-      <tr><td>classflow-cloud.js</td><td>弹幕去重 / 降级 / 补拉 / 单定时器</td><td>node --check classflow-cloud.js</td></tr>
-      <tr><td>tests/run-tests.js</td><td>24 条自动化测试（TC-01~TC-18 + RG-01~RG-06）</td><td>node tests/run-tests.js</td></tr>
-      <tr><td>tests/test-results.json</td><td>真实运行输出（24/24 通过）</td><td>直接查看</td></tr>
-      <tr><td>classrooms/DEMO2026001/</td><td>七类过程数据 + manifest 样例（共 8 文件）</td><td>查看 JSON，sha256sum 独立复核</td></tr>
+      <tr><td>classflow.js</td><td>名单检查、归档假名化、教师身份、统计与随机点名</td><td>node --check classflow.js</td></tr>
+      <tr><td>classflow-cloud.js</td><td>弹幕去重 / 降级 / 补拉 / 单定时器 / 本地模拟传输层</td><td>node --check classflow-cloud.js</td></tr>
+      <tr><td>tests/run-tests.js</td><td>26 条自动化测试（TC-01~TC-20 + RG-01~RG-06）</td><td>node tests/run-tests.js</td></tr>
+      <tr><td>tests/test-results.json</td><td>真实运行输出（26/26 通过）</td><td>直接查看</td></tr>
+      <tr><td>classrooms/DEMO2026001/</td><td>7 类过程数据 + manifest 样例（共 8 文件）</td><td>查看 JSON，sha256sum 独立复核</td></tr>
     </table>
   </section>
 </div>
@@ -212,20 +245,24 @@
   <div class="sim-card" role="dialog" aria-modal="true" aria-labelledby="simTitle">
     <div class="sim-head">
       <div>
-        <h3 id="simTitle">课堂互动模拟 <span class="tag">本地 mock · 不联网</span></h3>
-        <div class="sim-meta">课堂号 DEMO2026001 · 数据仅存本页内存 · 关闭即清空 · 不做真实鉴权（身份可信见区③）</div>
+        <h3 id="simTitle">课堂互动模拟 <span class="tag">本地模拟 · 不联网</span></h3>
+        <div class="sim-meta" id="simMeta">课堂号 DEMO2026001 · 数据仅存本页内存 · 关闭即清空</div>
       </div>
       <button type="button" class="ghost" onclick="closeLiveSim()" aria-label="关闭互动模拟">关闭</button>
     </div>
+    <div class="sim-banner">演示顺序：① 教师发布题目 → ② 切到学生端发弹幕、答题 → ③ 切回教师端看统计 / 隐藏弹幕 → ④ 点底部「下课并生成归档」。同一学生重复发相同内容会被拦截。</div>
     <div class="sim-tabs">
-      <button type="button" id="simTabStudent" onclick="switchSimRole('student')">学生端（发弹幕 / 答题）</button>
-      <button type="button" class="ghost" id="simTabTeacher" onclick="switchSimRole('teacher')">教师端（发题 / 管理弹幕）</button>
+      <button type="button" id="simTabStudent" onclick="switchSimRole('student')">我是学生（发弹幕 / 答题）</button>
+      <button type="button" class="ghost" id="simTabTeacher" onclick="switchSimRole('teacher')">我是教师（出题 / 管弹幕）</button>
     </div>
     <div id="simBody" class="sim-body"></div>
+    <div class="sim-foot">
+      <button type="button" class="ghost" onclick="oneClickEnd()">下课并生成归档</button>
+    </div>
   </div>
 </div>
 
-<footer>ClassFlow v1.1 · 信息资源管理专业 · 期末上机考试设计成果 · 测试课堂号 DEMO2026001（非生产数据）</footer>
+<footer>ClassFlow 优化成果演示 · 信息资源管理专业 · 期末上机考试设计 · 测试课堂号 DEMO2026001（非生产数据）</footer>
 
 <!-- 引入核心模块：真实 v1.0 全文 + 文末增量优化层（ClassFlowQA / ClassFlowCloudQA） -->
 <script src="classflow.js"></script>
@@ -235,14 +272,21 @@
   'use strict';
   // 优化算法在增量命名空间 ClassFlowQA / ClassFlowCloudQA；v1.0 原 API 仍在 window.ClassFlow / ClassFlowCloud
   var CF = window.ClassFlowQA, CFC = window.ClassFlowCloudQA;
-  var SALT = 'demo-class-salt-2026';
+  function randomSalt(){
+    var bytes = new Uint8Array(8), out = '';
+    try { window.crypto.getRandomValues(bytes); } catch(e){ for (var i = 0; i < 8; i++) bytes[i] = Math.floor(Math.random() * 256); }
+    for (var j = 0; j < bytes.length; j++) out += ('0' + bytes[j].toString(16)).slice(-2);
+    return 'sess-' + out;
+  }
+  var SALT = randomSalt();
   var issuedCode = null, issuedHash = null;
   var $ = function(id){return document.getElementById(id);};
   function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function currentSalt(){ var el = $('saltInput'); return (el && el.value.trim()) || SALT; }
 
   window.resetRoster = function(){
     $('rosterInput').value = '学号,姓名,专业\n20230001,张三,信息资源管理\n20230002,李四,\n20230001,王五,图书馆学\n12345,赵六,档案学\n20230003,钱七,信息资源管理';
-    $('rosterOut').innerHTML = '已还原示例，点击「校验并预览」运行。';
+    $('rosterOut').innerHTML = '已还原示例，点击「检查名单并预览」运行。';
   };
 
   window.runRoster = function(){
@@ -275,10 +319,10 @@
       answers: {records:[{questionId:1,studentRef:'ref-a',option:'A'}]},
       stats: {records:[]}, audit: {records:[]}
     };
-    CF.archiveClassroom('DEMO2026001', datasets, SALT).then(function(a){
+    return CF.archiveClassroom('DEMO2026001', datasets, currentSalt()).then(function(a){
       var files = Object.keys(a.files);
       var sample = a.files['classrooms/DEMO2026001/roster.json'];
-      var out = '✓ 归档成功，生成 ' + files.length + ' 个文件：\n';
+      var out = '✓ 已生成归档内容（' + files.length + ' 个文件，保存在本页内存）：\n';
       out += files.map(function(f){return '  · ' + f;}).join('\n');
       out += '\n\nmanifest.schemaVersion = ' + a.manifest.schemaVersion + '\n';
       out += 'manifest.checksumBasis = ' + a.manifest.checksumBasis + '\n';
@@ -286,26 +330,29 @@
       out += 'privacy.rawIdStored   = ' + a.manifest.privacy.rawIdStored + '\n\n';
       out += '脱敏后的名单样例（无明文姓名/学号）：\n';
       out += JSON.stringify(sample.records.slice(0,3), null, 2);
+      out += '\n\n说明：浏览器端不会直接写磁盘；仓库里的 classrooms/DEMO2026001/ 是同一批已生成并提交落盘的 8 个文件（运行 node tests/run-tests.js 时刷新）。';
       $('archiveOut').textContent = out;
     }).catch(function(e){ $('archiveOut').textContent = '归档失败：' + e.message; });
   };
 
   window.issueCode = function(){
-    CF.issueTeacherCode(SALT).then(function(c){
+    var salt = currentSalt();
+    return CF.issueTeacherCode(salt).then(function(c){
       issuedCode = c.code; issuedHash = c.hash;
       $('codeInput').value = c.code;
-      $('codeOut').innerHTML = '已签发一次性课堂码：<b>'+esc(c.code)+'</b><br><span style="font-size:12px;color:#6b7688">哈希（前端仅保存用于演示比对，真实环境存于受控端）：'+esc(c.hash.slice(0,16))+'…</span>';
+      $('codeOut').innerHTML = '已生成一次性课堂码：<b>'+esc(c.code)+'</b><br><span style="font-size:12px;color:#6b7688">哈希（前端仅保存用于演示比对，真实环境存于受控端）：'+esc(c.hash.slice(0,16))+'…</span>';
+      return c;
     });
   };
   window.verifyCode = function(){
-    CF.checkTeacherCode($('codeInput').value, SALT, issuedHash).then(function(r){
+    CF.checkTeacherCode($('codeInput').value, currentSalt(), issuedHash).then(function(r){
       $('codeOut').innerHTML = r.ok
         ? '<span class="pill ok">✓ 身份校验通过</span> 已进入教师面板（演示）'
         : '<span class="pill err">✗ 校验失败</span> reason=' + esc(r.reason);
     });
   };
   window.wrongCode = function(){
-    CF.checkTeacherCode('WRONG-CODE', SALT, issuedHash).then(function(r){
+    CF.checkTeacherCode('WRONG-CODE', currentSalt(), issuedHash).then(function(r){
       $('codeOut').innerHTML = '<span class="pill err">✗ 校验失败（符合预期）</span> reason=' + esc(r.reason) + ' — 该尝试已写入审计记录';
     });
   };
@@ -314,11 +361,11 @@
     var sync = CFC.createSync();
     sync.state.classroomId = 'DEMO2026001';
     var log = '';
-    sync.sendDanmaku('DEMO2026001','第一条：老师好','c1')
-      .then(function(){return sync.sendDanmaku('DEMO2026001','第二条：听懂了','c2');})
+    sync.sendDanmaku('第一条：老师好','c1')
+      .then(function(){return sync.sendDanmaku('第二条：听懂了','c2');})
       .then(function(){log += '发送 2 条弹幕 ✓\n'; return sync.pollOnce();})
       .then(function(fresh){log += '第一次拉取：'+fresh.length+' 条新弹幕 → '+fresh.map(function(d){return d.content;}).join('、')+'\n'; return sync.pollOnce();})
-      .then(function(again){log += '第二次拉取：'+again.length+' 条新弹幕（去重生效，无重复）✓\n'; log += '定时器守卫：running='+sync.state.running+'，degraded='+sync.state.degraded; $('danmakuOut').textContent = log;});
+      .then(function(again){log += '第二次拉取：'+again.length+' 条新弹幕（游标去重生效，同一条不会重复出现）✓\n'; log += '定时器守卫：running='+sync.state.running+'，degraded='+sync.state.degraded; $('danmakuOut').textContent = log;});
   };
 
   var lastStats = null;
@@ -337,7 +384,7 @@
     $('statsOut').innerHTML = html;
   };
   window.exportCsv = function(){
-    if(!lastStats){$('statsOut').innerHTML='<span class="pill warn">请先点击「计算统计」</span>';return;}
+    if(!lastStats){$('statsOut').innerHTML='<span class="pill warn">请先点击「统计答题结果」</span>';return;}
     var csv = CF.statsToCsv([lastStats]);
     var blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
     var a = document.createElement('a');
@@ -352,19 +399,22 @@
       '<div class="hint" style="margin-top:8px">再次点击结果不变 —— 同一班级同一学期种子固定，点名结果可事后复核，保障公平。</div>';
   };
 
-  // 页面加载即跑一次名单校验，便于直接看到效果
   // ===== 课堂互动模拟：纯本地内存 mock，不联网、不写云端、不写仓库 =====
-  var simSync = null, simRole = 'student', simNick = '学生A', simNotice = '';
+  var simSync = null, simRole = 'student', simNick = '学生A', simNotice = '', simBlocked = 0, simClassCode = '';
 
   function ensureSim(){
     if(!simSync){
       simSync = CFC.createSync(CFC.createMockTransport());
       simSync.start('DEMO2026001', {
-        onDanmaku: function(){ if(!$('liveSim').hidden) refreshSim(); },
-        onStatus: function(){ if(!$('liveSim').hidden) refreshSim(); }
+        onDanmaku: function(){ if($('liveSim') && !$('liveSim').hidden) refreshSim(); },
+        onStatus: function(){ if($('liveSim') && !$('liveSim').hidden) refreshSim(); }
       });
     }
     return simSync;
+  }
+  function resetLiveSim(){
+    if(simSync){ try { simSync.stop(); } catch(e){} }
+    simSync = null; simBlocked = 0; simNotice = '';
   }
   window.openLiveSim = function(role){
     simRole = role || 'student';
@@ -386,6 +436,8 @@
     var s = ensureSim();
     $('simTabStudent').className = simRole === 'student' ? '' : 'ghost';
     $('simTabTeacher').className = simRole === 'teacher' ? '' : 'ghost';
+    var meta = $('simMeta');
+    if(meta) meta.textContent = '课堂号 DEMO2026001' + (simClassCode ? ' · 课堂码 ' + simClassCode : '') + ' · 数据仅存本页内存 · 关闭即清空';
     return Promise.all([
       s.transport.fetchDanmaku('DEMO2026001', 0),
       s.transport.fetchQuestions('DEMO2026001', 0)
@@ -398,11 +450,11 @@
           ? '<button type="button" class="ghost" onclick="simHideDanmaku(' + d.id + ')">隐藏</button>' : '';
         return '<li><span>' + esc(d.clientId || '学生') + '：' + content + '</span>' + btn + '</li>';
       }).join('') + '</ul>' : '<div class="sim-empty">暂无弹幕，发送一条试试</div>';
-      var html = '<div class="sim-pane"><h4>实时弹幕流（' + dms.length + ' 条 · 已见最大 id 游标去重）</h4>' + dmHtml + '</div>';
+      var html = '<div class="sim-pane"><h4>实时弹幕流（' + dms.length + ' 条 · 已拦截重复 ' + simBlocked + ' 条 · 按 id 增量去重）</h4>' + dmHtml + '</div>';
       if(simRole === 'student'){
         html += '<div class="sim-pane"><h4>学生操作</h4>' +
           '<label>昵称</label><input id="simNickInput" value="' + esc(simNick) + '">' +
-          '<label>发送弹幕</label><div class="row"><input id="simDmInput" placeholder="例如：老师好，听懂了" style="flex:1;min-width:180px"><button type="button" onclick="simSendDanmaku()">发送弹幕</button></div></div>';
+          '<label>发送弹幕（同一位学生重复发相同内容会被拦截）</label><div class="row"><input id="simDmInput" placeholder="例如：老师好，听懂了" style="flex:1;min-width:180px"><button type="button" onclick="simSendDanmaku()">发送弹幕</button></div></div>';
         html += '<div class="sim-pane"><h4>当前题目（教师发布后显示）</h4>';
         html += q
           ? '<div>' + esc(q.text) + '</div><div class="row sim-opt"><button type="button" onclick="simAnswer(' + q.id + ',\'A\')">选项 A</button><button type="button" onclick="simAnswer(' + q.id + ',\'B\')">选项 B</button></div>'
@@ -433,7 +485,16 @@
     var text = ($('simDmInput') && $('simDmInput').value.trim()) || '';
     if(!text){ simNotice = '请输入弹幕内容'; refreshSim(); return; }
     simNotice = '';
-    ensureSim().sendDanmaku(text, nick).then(function(){ refreshSim(); });
+    ensureSim().sendDanmaku(text, nick).then(function(){ refreshSim(); }).catch(function(e){
+      var msg = String((e && e.message) || e);
+      if(msg.indexOf('duplicate danmaku') !== -1){
+        simBlocked += 1;
+        simNotice = '✗ 与这位同学已发的弹幕内容完全相同，已拦截（内容去重）';
+      } else {
+        simNotice = '✗ 发送失败：' + msg;
+      }
+      refreshSim();
+    });
   };
   window.simPublishQuestion = function(){
     var text = ($('simQInput') && $('simQInput').value.trim()) || '';
@@ -458,6 +519,34 @@
     ensureSim().hideDanmaku(id).then(function(){ refreshSim(); });
   };
 
+  // ===== 一键开课 / 下课归档：按真实上课顺序串起演示 =====
+  window.oneClickStart = function(){
+    var st = $('classState');
+    if(st) st.textContent = '正在开课…';
+    CF.issueTeacherCode(currentSalt()).then(function(c){
+      issuedCode = c.code; issuedHash = c.hash;
+      $('codeInput').value = c.code;
+      $('codeOut').innerHTML = '已生成一次性课堂码：<b>' + esc(c.code) + '</b><br><span style="font-size:12px;color:#6b7688">（由「一键开课」签发，课堂码同时显示在互动面板顶部）</span>';
+      resetLiveSim();
+      simClassCode = c.code;
+      if(st) st.textContent = '课堂进行中 · 课堂码 ' + c.code;
+      openLiveSim('teacher');
+    });
+  };
+  window.oneClickEnd = function(){
+    closeLiveSim();
+    var st = $('classState');
+    if(st) st.textContent = '正在生成归档…';
+    Promise.resolve(window.runArchive()).then(function(){
+      if(st) st.textContent = '已下课 · 8 个归档文件已生成（见 ② 区）';
+      simClassCode = '';
+      var el = $('s2');
+      if(el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  // 初始化本页会话盐与首次名单检查
+  $('saltInput').value = SALT;
   window.runRoster();
 })();
 </script>

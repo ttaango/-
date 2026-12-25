@@ -2,7 +2,7 @@
  * run-tests.js —— 自动化测试脚本（对应加分项"自动化测试脚本"）
  * 运行方式：cd 05-实施成果 && node tests/run-tests.js
  * 覆盖任务书阶段六要求的五类测试：正常 / 边界 / 异常 / 安全 / 兼容，
- * 并逐条对应 02-需求分析.md 追踪矩阵的 TC-01 ~ TC-18 与 RG-01 ~ RG-06。
+ * 并逐条对应 02-需求分析.md 追踪矩阵的 TC-01 ~ TC-20 与 RG-01 ~ RG-06。
  * 脚本将结果写入 tests/test-results.json 供测试报告引用（真实运行输出），
  * 并按落盘口径刷新 classrooms/DEMO2026001/ 归档样例（manifest 校验和可被 sha256sum 独立复核）。
  */
@@ -267,6 +267,39 @@ chain = chain.then(function () {
     assert(html.indexOf('name="viewport"') !== -1, '缺 viewport 声明');
     assert((html.match(/<button/g) || []).length >= 10, '交互按钮数量异常');
     return 'viewport+375px响应式+min-height:40px 规则存在（375px 实际截图待现场人工补录）';
+  });
+});
+
+/* ---------- 课堂互动模拟：内容去重（TC-19）与一键开课入口（TC-20） ---------- */
+chain = chain.then(function () {
+  var sync = CFC.createSync(CFC.createMockTransport());
+  sync.state.classroomId = 'DEMO2026001';
+  var blocked = 0, allowed = 0;
+  return sync.sendDanmaku('老师好', 'stu-a')
+    .then(function () { allowed += 1; return sync.sendDanmaku('老师好', 'stu-a').then(function () { allowed += 1; }, function () { blocked += 1; }); })
+    .then(function () { return sync.sendDanmaku(' 老师好 ', 'stu-a').then(function () { allowed += 1; }, function () { blocked += 1; }); })
+    .then(function () { return sync.sendDanmaku('听懂了', 'stu-a').then(function () { allowed += 1; }, function () { blocked += 1; }); })
+    .then(function () { return sync.sendDanmaku('老师好', 'stu-b').then(function () { allowed += 1; }, function () { blocked += 1; }); })
+    .then(function () { return sync.pollOnce(); })
+    .then(function (fresh) {
+      return record('TC-19', '弹幕内容去重（同一学生重复相同内容被拦截）', '边界', function () {
+        assert(blocked === 2, '应拦截 2 条重复内容，实际 ' + blocked);
+        assert(allowed === 3, '应放行 3 条，实际 ' + allowed);
+        assert(fresh.length === 3, '拉取条数应为 3，实际 ' + fresh.length);
+        return '拦截=' + blocked + ' 放行=' + allowed + ' 拉取=' + fresh.length + '（不同学生/不同内容正常放行）';
+      });
+    });
+}).then(function () {
+  return record('TC-20', '演示页一键开课与互动模拟入口完整', '兼容', function () {
+    var html = fs.readFileSync(path.join(SRC_DIR, 'index.html'), 'utf8');
+    ['oneClickStart', 'oneClickEnd', 'openLiveSim', 'closeLiveSim', 'switchSimRole',
+      'simSendDanmaku', 'simPublishQuestion', 'simAnswer', 'simHideDanmaku'].forEach(function (fn) {
+      assert(html.indexOf('window.' + fn + ' =') !== -1, '缺函数定义 ' + fn);
+    });
+    assert(html.indexOf('一键开课') !== -1 && html.indexOf('id="start"') !== -1, '缺一键开课入口');
+    assert(html.indexOf('内容去重') !== -1 && html.indexOf('课堂码') !== -1, '缺内容去重/课堂码说明');
+    assert(html.indexOf('window.crypto.getRandomValues') !== -1, '缺会话随机盐');
+    return '一键开课/下课归档/学生教师切换/内容去重/随机盐入口齐全';
   });
 });
 

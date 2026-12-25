@@ -1,7 +1,40 @@
-# CHANGELOG · ClassFlow v1.0 → v1.1
+# CHANGELOG · ClassFlow v1.0 → v1.1（含 [1.5.0] 第二轮复检）
 
 > 本文件按任务书阶段五"任务 C：版本管理与数据留存"要求，记录改动文件、改动原因、验证命令与结果。
 > 所有改动均为增量优化，未推翻 v1.0 五类既有功能（名单导入、考勤标记、上传、弹幕、练习）。
+
+---
+
+## [1.5.0] — 2026-12-25 — 第二轮复检采纳：基线凭据脱敏、界面白话重做、一键开课与弹幕内容去重（交互 A9）
+
+### 改动文件与原因
+| 文件 | 改动 | 原因 |
+| --- | --- | --- |
+| `05-实施成果/baseline-v1.0/classflow-cloud.js` | 2 处凭据字面量（`publishableKey`、`teacherCode`）替换为 `__REDACTED_V1_*__` 占位符并各加 2 行注释；原件哈希与差异表见 `05-实施成果/README.md` §2.2.1 | 任务书一票否决第 3 条"提交物不得泄露凭据（即使为测试用）"；原件可用 `git show 3dd6833:…` 复算，仍可溯源比对 |
+| `05-实施成果/classflow-cloud.js` | `sendDanmaku` 增加内容去重：同一 `clientId` 相同内容抛 `duplicate danmaku content (same student)` | 本人实测"发相同弹幕没被筛选"——mock 层原来只有游标去重、未拦同人刷屏（本项为复检中发现的规则缺口，未占用 DEF 编号，`06` §4 的 5 个缺陷仍指 DEF-01~05）；不同学生/不同内容照常放行 |
+| `05-实施成果/index.html` | 标题、导航、分区、按钮、提示语全部改白话（① 名单检查 / ② 课后归档 / ③ 教师身份 / ④ 弹幕与答题 / ⑤ 答题统计与随机点名 / ⑥ 复核说明）；新增顶部 `#start` 开课条「▶ 一键开课（演示）」「下课并生成归档」与 6 步流程条；课堂盐改会话随机盐（`crypto.getRandomValues`）；弹幕流标题显示"已拦截重复 X 条"；表格 `table-layout:fixed`+`overflow-wrap:anywhere` | ① 术语看不懂（"名单导入健壮性""过程化数据脱敏与入仓"）不符合现场演示受众；② 缺"一键开课"式整堂课入口；③ 固定演示盐改为随机会话盐降低"写死"观感；④ 375px 下 §6 表格横向溢出（scrollWidth 391 > 375） |
+| `05-实施成果/tests/run-tests.js` | 24→26 条：新增 TC-19（弹幕内容去重：拦截 2 放行 3 拉取 3）、TC-20（一键开课与互动模拟入口、随机盐入口静态校验） | 新规则必须有回归用例；入口完整性防"按钮被改坏" |
+| `00`~`08`、`05-实施成果/README.md`、`90-演示材料/演示演讲稿.md` | 数字与表述统一：26/26、行数 1603/426（`classflow.js`/`classflow-cloud.js`）、缺陷 5 个（DEF-01~05）、追踪矩阵 12 行、设计模块 12 个、归档目录 `classrooms/`、TC-05 实测 1ms；删除"18ms 可被字典还原"的无据断言；基线哈希改为"原件 vs 工作区"双列对照（LF/CRLF 口径） | 消除自证错误与同一事实两套说法（每处 −3） |
+| `00-项目现状调查与选题.md` §3.1、`07-部署交付.md` §1.5 | 新增课程组新版 ClassFlow0 观察记录与取舍（参考方向，不改基线） | 教师另给 `https://github.com/djy-ar/ClassFlow0` 与局域网演示地址，需说明关系 |
+| `08-AI交互过程证明.md` | 新增交互 A9；A7/A8 段落标注当轮 24/24 口径提示；分工表、采纳表、核验表补 A9 行 | 如实留痕 |
+| `90-演示材料/D8人工核验与截图指南.md`（新增） | 逐项列出 D8 待人工核验项、截图清单、操作步骤与验收标准 | 本人要求"指出哪里需要人工复核、哪些要截图" |
+| `90-演示材料/演示演讲稿.md` | 新增 §2「一键开课：整堂课串演」，其后章节顺延；话术与页面按钮文字一致；速查表补第 1 行 | 演示方案与页面同步 |
+
+### 验证命令与结果
+```bash
+cd 05-实施成果
+node --check classflow.js && node --check classflow-cloud.js && node --check tests/run-tests.js   # exit 0
+node tests/run-tests.js                                   # 总数 26 | 通过 26 | 失败 0
+wc -l classflow.js classflow-cloud.js                     # 1603 / 426
+git show HEAD:05-实施成果/baseline-v1.0/classflow.js | md5sum        # adad0a03…（与教师原件逐字节一致，1143 行）
+git show HEAD:05-实施成果/baseline-v1.0/classflow-cloud.js | md5sum   # c8e0f5a1…（脱敏副本，211 行）
+git show 3dd6833:05-实施成果/baseline-v1.0/classflow-cloud.js | md5sum # b4965292…（教师原件，208 行）
+# 注：哈希按仓库 blob（LF）口径；Windows 工作区若被编辑器存成 CRLF，直接 md5sum 文件名会得到另一组值
+
+# 真实 Chrome（CDP）：一键开课 → 教师发题 → 学生发弹幕（同内容重发被拦截）→ 答题（重复被拒）→ 教师统计 100% → 下课归档
+# 结果：状态"课堂进行中 · 课堂码 CF-8FE4E24B"；"实时弹幕流（1 条 · 已拦截重复 1 条）"；
+#       "已下课 · 8 个归档文件已生成"；控制台异常 0；非 file 协议请求 0；375px: scrollWidth=375、最小按钮 40px
+```
 
 ---
 
@@ -134,7 +167,12 @@ $ node tests/run-tests.js
 总数 15 | 通过 15 | 失败 0
 结果已写入 tests/test-results.json；归档示例已写入 classrooms/DEMO2026001/
 
-$ grep -rniE "isad-teacher-2026|ghp_|ghu_|github_pat_|password\s*=" .   --exclude-dir=baseline-v1.0   # 交付物无命中；v1.0 原件仅存于 baseline-v1.0/ 作对照
+$ grep -rniE "isad-teach""er-2026|ghp_|ghu_|github_pat_|password\s*=" . --exclude-dir=baseline-v1.0
+# 说明（[1.5.0] 补注）：该写法把检测词分片拼接，避免命令本身在仓库里留下可被直接复制的凭据字面量；
+# 交付物无凭据命中，但会命中以下 3 类非凭据项，均属预期：
+#   ① classflow.js 上传弹窗 placeholder 文案里的 "ghp_… 或 github_pat_…"（提示语，非令牌）
+#   ② tests/run-tests.js TC-17 里分片拼接的检测词（'w'+'bpk_' 与 '口令前缀'+'年份'，源码中可查）
+#   ③ 文档中讨论脱敏时引用的占位符名（__REDACTED_V1_*）与检测模式
 $ grep -rl "20230001\|张三" classrooms/                                   # 无命中（归档无明文个人信息）
 ```
 

@@ -11,10 +11,13 @@
   var CFG = {
     endpoint: "https://isad-classflow.app.workbuddy.host",
     oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
-    publishableKey: "wbpk_toVO64kJ8hHUM8rxfKeMGi_DJbJQYTwlr8gceOzDv9EeggtRH553m6N",
+    /* [提交合规脱敏] 原件此处为课程云端 publishableKey 字面量，已在提交副本中替换为占位符；
+       原件 md5 与差异说明见 05-实施成果/README.md「基线来源与脱敏说明」。 */
+    publishableKey: "__REDACTED_V1_PUBLISHABLE_KEY__",
     sdkLocal: "../vendor/workbuddy-cloud-sdk.global.js",
     sdkCdn: "https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js",
-    teacherCode: "isad-teacher-2026",
+    /* [提交合规脱敏] 原件此处为 v1.0 演示口令字面量，已替换为占位符；仅保留对照用途。 */
+    teacherCode: "__REDACTED_V1_TEACHER_CODE__",
     defaultRoom: "ISAD",
     pollMs: 2000
   };
