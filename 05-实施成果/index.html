@@ -70,6 +70,19 @@
   footer{text-align:center;color:var(--sub);font-size:12px;padding:24px}
   .hint{font-size:12px;color:var(--sub);background:#f8fafc;border-left:3px solid var(--brand);
     padding:8px 12px;margin-top:10px;border-radius:0 6px 6px 0}
+  .sim-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
+  .sim-mask[hidden]{display:none}
+  .sim-card{background:var(--card);border-radius:14px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:20px 22px}
+  .sim-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .sim-head h3{margin:0;font-size:18px}
+  .sim-meta{font-size:12px;color:var(--sub);margin-top:4px}
+  .sim-tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .sim-pane{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+  .sim-pane h4{margin:0 0 8px;font-size:14px}
+  .sim-list{list-style:none;margin:0;padding:0;max-height:160px;overflow:auto;font-size:13px}
+  .sim-list li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .sim-list li:last-child{border-bottom:none}
+  .sim-empty{font-size:12px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -157,8 +170,9 @@
   <section id="s4">
     <h2>④ 云端互动可靠性 <span class="tag">A2 · FR-11 / NFR-05</span></h2>
     <p class="desc">以已见最大 id 为游标去重，连续失败 3 次降级提示并停止空转，窗口重新可见时补拉一次，单一定时器守卫避免叠加。</p>
-    <div class="row"><button onclick="runDanmaku()">演示：发 2 条弹幕 → 拉取 → 再拉取</button></div>
+    <div class="row"><button onclick="runDanmaku()">演示：发 2 条弹幕 → 拉取 → 再拉取</button><button class="ghost" onclick="openLiveSim('student')">进入课堂互动模拟（学生 / 教师）</button></div>
     <div id="danmakuOut" class="out">等待演示…</div>
+    <div class="hint">「课堂互动模拟」底层复用 <code>ClassFlowCloudQA.createMockTransport()</code> 与 <code>createSync()</code>，可切换学生 / 教师身份发弹幕、发布题目、答题与统计；数据仅存本页内存，<b>不联网、不写云端、不写仓库</b>。请使用本区按钮进入模拟，勿点页尾的 CF 悬浮条（那是 v1.0 真实云端入口，现场演示不发真弹幕）。</div>
   </section>
 
   <!-- S5 统计与点名 -->
@@ -192,6 +206,23 @@
       <tr><td>classrooms/DEMO2026001/</td><td>七类过程数据 + manifest 样例（共 8 文件）</td><td>查看 JSON，sha256sum 独立复核</td></tr>
     </table>
   </section>
+</div>
+
+<div id="liveSim" class="sim-mask" hidden>
+  <div class="sim-card" role="dialog" aria-modal="true" aria-labelledby="simTitle">
+    <div class="sim-head">
+      <div>
+        <h3 id="simTitle">课堂互动模拟 <span class="tag">本地 mock · 不联网</span></h3>
+        <div class="sim-meta">课堂号 DEMO2026001 · 数据仅存本页内存 · 关闭即清空 · 不做真实鉴权（身份可信见区③）</div>
+      </div>
+      <button type="button" class="ghost" onclick="closeLiveSim()" aria-label="关闭互动模拟">关闭</button>
+    </div>
+    <div class="sim-tabs">
+      <button type="button" id="simTabStudent" onclick="switchSimRole('student')">学生端（发弹幕 / 答题）</button>
+      <button type="button" class="ghost" id="simTabTeacher" onclick="switchSimRole('teacher')">教师端（发题 / 管理弹幕）</button>
+    </div>
+    <div id="simBody" class="sim-body"></div>
+  </div>
 </div>
 
 <footer>ClassFlow v1.1 · 信息资源管理专业 · 期末上机考试设计成果 · 测试课堂号 DEMO2026001（非生产数据）</footer>
@@ -322,6 +353,111 @@
   };
 
   // 页面加载即跑一次名单校验，便于直接看到效果
+  // ===== 课堂互动模拟：纯本地内存 mock，不联网、不写云端、不写仓库 =====
+  var simSync = null, simRole = 'student', simNick = '学生A', simNotice = '';
+
+  function ensureSim(){
+    if(!simSync){
+      simSync = CFC.createSync(CFC.createMockTransport());
+      simSync.start('DEMO2026001', {
+        onDanmaku: function(){ if(!$('liveSim').hidden) refreshSim(); },
+        onStatus: function(){ if(!$('liveSim').hidden) refreshSim(); }
+      });
+    }
+    return simSync;
+  }
+  window.openLiveSim = function(role){
+    simRole = role || 'student';
+    simNotice = '';
+    $('liveSim').hidden = false;
+    ensureSim();
+    refreshSim();
+  };
+  window.closeLiveSim = function(){
+    $('liveSim').hidden = true;
+    if(simSync) simSync.stop();
+  };
+  window.switchSimRole = function(role){
+    simRole = role;
+    simNotice = '';
+    refreshSim();
+  };
+  function refreshSim(){
+    var s = ensureSim();
+    $('simTabStudent').className = simRole === 'student' ? '' : 'ghost';
+    $('simTabTeacher').className = simRole === 'teacher' ? '' : 'ghost';
+    return Promise.all([
+      s.transport.fetchDanmaku('DEMO2026001', 0),
+      s.transport.fetchQuestions('DEMO2026001', 0)
+    ]).then(function(res){
+      var dms = res[0], qs = res[1];
+      var q = qs.filter(function(x){ return !x.withdrawn; }).slice(-1)[0] || null;
+      var dmHtml = dms.length ? '<ul class="sim-list">' + dms.map(function(d){
+        var content = d.hidden ? '<span class="sim-empty">（已隐藏）</span>' : esc(d.content);
+        var btn = (simRole === 'teacher' && !d.hidden)
+          ? '<button type="button" class="ghost" onclick="simHideDanmaku(' + d.id + ')">隐藏</button>' : '';
+        return '<li><span>' + esc(d.clientId || '学生') + '：' + content + '</span>' + btn + '</li>';
+      }).join('') + '</ul>' : '<div class="sim-empty">暂无弹幕，发送一条试试</div>';
+      var html = '<div class="sim-pane"><h4>实时弹幕流（' + dms.length + ' 条 · 已见最大 id 游标去重）</h4>' + dmHtml + '</div>';
+      if(simRole === 'student'){
+        html += '<div class="sim-pane"><h4>学生操作</h4>' +
+          '<label>昵称</label><input id="simNickInput" value="' + esc(simNick) + '">' +
+          '<label>发送弹幕</label><div class="row"><input id="simDmInput" placeholder="例如：老师好，听懂了" style="flex:1;min-width:180px"><button type="button" onclick="simSendDanmaku()">发送弹幕</button></div></div>';
+        html += '<div class="sim-pane"><h4>当前题目（教师发布后显示）</h4>';
+        html += q
+          ? '<div>' + esc(q.text) + '</div><div class="row sim-opt"><button type="button" onclick="simAnswer(' + q.id + ',\'A\')">选项 A</button><button type="button" onclick="simAnswer(' + q.id + ',\'B\')">选项 B</button></div>'
+          : '<div class="sim-empty">等待教师发布题目…</div>';
+        html += '<div id="simAnsMsg" class="sim-empty" style="margin-top:8px">' + esc(simNotice) + '</div></div>';
+      } else {
+        html += '<div class="sim-pane"><h4>教师发布题目</h4>' +
+          '<label>题干</label><input id="simQInput" placeholder="例如：信息资源管理的直接对象是？" style="width:100%">' +
+          '<label>正确答案</label><div class="row"><select id="simCorrect"><option value="A">A</option><option value="B">B</option></select><button type="button" onclick="simPublishQuestion()">发布题目</button></div>' +
+          '<div id="simQMsg" class="sim-empty" style="margin-top:8px">' + esc(simNotice) + '</div></div>';
+        if(q){
+          html += '<div class="sim-pane"><h4>当前题目与作答统计</h4><div>' + esc(q.text) + '（正确答案 ' + esc(q.correctKey) + '）</div><div id="simStat" class="sim-empty">加载统计…</div></div>';
+        }
+      }
+      $('simBody').innerHTML = html;
+      if(simRole === 'teacher' && q){
+        return s.transport.fetchAnswers(q.id).then(function(ans){
+          var st = CF.computeStats(ans, q);
+          var el = $('simStat');
+          if(el) el.textContent = '作答 ' + st.total + ' 人，答对 ' + st.correctCount + ' 人，正确率 ' + st.correctRate + '%';
+        });
+      }
+    });
+  }
+  window.simSendDanmaku = function(){
+    var nick = ($('simNickInput') && $('simNickInput').value.trim()) || '学生A';
+    simNick = nick;
+    var text = ($('simDmInput') && $('simDmInput').value.trim()) || '';
+    if(!text){ simNotice = '请输入弹幕内容'; refreshSim(); return; }
+    simNotice = '';
+    ensureSim().sendDanmaku(text, nick).then(function(){ refreshSim(); });
+  };
+  window.simPublishQuestion = function(){
+    var text = ($('simQInput') && $('simQInput').value.trim()) || '';
+    var correctKey = ($('simCorrect') && $('simCorrect').value) || 'A';
+    if(!text){ simNotice = '请输入题干'; refreshSim(); return; }
+    simNotice = '✓ 题目已发布，切换到学生端即可作答';
+    ensureSim().publishQuestion({ text: text, options: [{key:'A'},{key:'B'}], correctKey: correctKey })
+      .then(function(){ refreshSim(); });
+  };
+  window.simAnswer = function(qid, opt){
+    var nick = ($('simNickInput') && $('simNickInput').value.trim()) || '学生A';
+    simNick = nick;
+    ensureSim().submitAnswer(qid, nick, opt).then(function(){
+      simNotice = '✓ 已提交选项 ' + opt + '（同一学生同一题不可重复作答）';
+      refreshSim();
+    }).catch(function(e){
+      simNotice = '✗ 提交被拒绝：' + e.message;
+      refreshSim();
+    });
+  };
+  window.simHideDanmaku = function(id){
+    ensureSim().hideDanmaku(id).then(function(){ refreshSim(); });
+  };
+
   window.runRoster();
 })();
 </script>

@@ -297,6 +297,9 @@
    */
   function createSync(transport) {
     transport = transport || createMockTransport();
+    /* [DEF-05] 浏览器增量层曾引用未声明的 root 导致 2 秒轮询抛 ReferenceError，统一在此取全局对象 */
+    var root = (typeof window !== "undefined") ? window
+      : (typeof globalThis !== "undefined" ? globalThis : {});
     var state = {
       lastSeenDanmakuId: 0,   // 已见弹幕最大 id（去重游标）
       consecutiveFails: 0,

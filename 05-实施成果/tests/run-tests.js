@@ -235,7 +235,12 @@ chain = chain.then(function () {
       SALT
     ).then(function (a) {
       assert(a.manifest.fileCount === 7 && a.manifest.checksumBasis === 'pretty-json-2-space-utf8', '归档 manifest 不完整');
-      return '7 份校验和 + 8 文件生成成功，无 Buffer 依赖';
+      var sync = browser.ClassFlowCloudQA.createSync();
+      sync.start('DEMO2026001', {});
+      assert(sync.state.running === true, 'createSync.start 未启动');
+      sync.stop();
+      assert(sync.state.running === false, 'createSync.stop 未停止');
+      return '7 份校验和 + 8 文件生成成功，无 Buffer 依赖；createSync.start/stop 无 root 未定义';
     });
   }).then(function () {
     return record('TC-17', '交付源码无明文密钥且配置运行时注入', '安全', function () {

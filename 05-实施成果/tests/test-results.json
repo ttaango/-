@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-25T03:30:28.947Z",
+  "runAt": "2026-12-25T03:55:32.527Z",
   "environment": {
     "node": "v22.23.4"
   },
@@ -127,7 +127,7 @@
       "name": "浏览器无Buffer环境归档不崩溃",
       "category": "兼容",
       "status": "PASS",
-      "detail": "7 份校验和 + 8 文件生成成功，无 Buffer 依赖"
+      "detail": "7 份校验和 + 8 文件生成成功，无 Buffer 依赖；createSync.start/stop 无 root 未定义"
     },
     {
       "id": "TC-17",
